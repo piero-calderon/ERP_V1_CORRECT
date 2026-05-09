@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>GEA Services — Proyectos</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>.badge.b-purple{background:var(--purplebg);color:var(--purple);border-color:var(--purple)}</style>
+  <script>const s=sessionStorage.getItem('SESSION_USER')||localStorage.getItem('SESSION_USER');if(!s)window.location.replace('../login.html');</script>
+  <!-- ═══ GEA SHARED — NO EDITAR MANUALMENTE ═══
+       Tokens de diseño, auth y API client centralizados.
+       Para ajustes visuales: editar shared/tokens.css
+       Para cambiar auth: editar shared/auth.js
+       Para conectar backend: editar shared/api-client.js
+  ═══════════════════════════════════════════════════ -->
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <script src="../shared/auth.js"></script>
+  <script>
+    // Guard síncrono: redirige antes de que el DOM se pinte
+    (function() { GEA_AUTH.guard(); })();
+  </script>
+  <script src="../shared/api-client.js" defer></script>
+  <script src="../shared/nav.js" defer></script>
+</head>
+<body>
+<div id="app-wrapper" style="display:flex">
+<nav class="sidebar">
+  <div class="logo"><div class="logo-badge">
+    <div class="logo-icon" style="background:var(--blue)">GEA</div>
+    <div><div class="logo-text">GEA Services</div><div class="logo-sub">SRLS · Proyectos</div></div>
+  </div></div>
+  <div class="nav">
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" data-page="inicio" onclick="showPage('inicio',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1L1 7h2v7h4v-4h2v4h4V7h2L8 1z"/></svg>Inicio</div>
+      <div class="nav-item" data-page="dashboard" onclick="showPage('dashboard',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>Dashboard</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Gestión</div>
+      <div class="nav-item" data-page="proyectos" onclick="showPage('proyectos',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="11" rx="1.5"/><path d="M1 7h14M5 1v4M11 1v4"/></svg>Proyectos</div>
+      <div class="nav-item" data-page="tareas" onclick="showPage('tareas',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="1" width="12" height="14" rx="1.5"/><path d="M5 6l2 2 4-4M5 11h6"/></svg>Tareas</div>
+      <div class="nav-item" data-page="hitos" onclick="showPage('hitos',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg>Hitos</div>
+      <div class="nav-item" data-page="riesgos" onclick="showPage('riesgos',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1L1 14h14L8 1z"/><path d="M8 6v4M8 11v1"/></svg>Riesgos</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Análisis</div>
+      <div class="nav-item" data-page="reportes" onclick="showPage('reportes',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12l3-4 3 2 3-5 3 3"/></svg>Reportes</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Sistema</div>
+      <div class="nav-item" data-page="config" onclick="showPage('config',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg>Configuración</div>
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-pill"><div class="user-avatar" id="user-avatar-initials">AG</div><div class="user-info"><div class="user-name" id="session-user-name">Gestor</div><div class="user-role" id="session-user-role">Proyectos</div></div></div>
+    <div class="logout-btn" onclick="logoutUser()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 14H3C1.895 14 1 13.105 1 12V4C1 2.895 1.895 2 3 2H6M10 11L14 8M14 8L10 5M14 8H4"/></svg></div>
+  </div>
+</nav>
+
+<div class="main">
+  <header class="topbar">
+    <div><span class="page-title" id="page-title">Inicio</span><span class="page-sub" id="page-sub">— Panel de acceso rápido</span></div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v9M4 7l4 4 4-4"/><path d="M2 13h12"/></svg>Exportar CSV</button>
+      <button class="btn btn-ghost btn-sm" onclick="downloadBackup()" style="border-color:var(--blue);color:var(--blue)"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2"/><path d="M8 1v8M5 6l3 3 3-3"/></svg>Backup JSON</button>
+      <div class="notif-btn" onclick="toggleNotifPanel()"><div class="notif-dot" id="notif-dot"></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1a5 5 0 015 5v3l1.5 2H1.5L3 9V6a5 5 0 015-5z"/><path d="M6 13a2 2 0 004 0"/></svg></div>
+      <button class="btn btn-primary btn-sm" onclick="openNewModal()" style="background:var(--blue)"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>Nuevo registro</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- INICIO -->
+    <div class="page active" id="page-inicio">
+      <!-- Banner de bienvenida -->
+      <div class="welcome-banner">
+        <div>
+          <div class="welcome-label">BIENVENIDO DE VUELTA</div>
+          <div class="welcome-name">Hola, <span id="inicio-user-name">Usuario</span> 👋</div>
+          <div class="welcome-date" id="inicio-date"></div>
+        </div>
+        <div class="welcome-status">
+          <span class="status-dot"></span> Sistema activo
+        </div>
+      </div>
+      <div class="home-section-label">Resumen de cartera</div>
+      <div class="home-admin-grid" style="margin-bottom:28px">
+        <div class="home-admin-card" style="border-top-color:var(--blue)"><div class="home-admin-title">Proyectos en curso</div><div class="home-admin-value" id="inicio-stat-pry">—</div><div class="home-admin-sub">activos ahora</div></div>
+        <div class="home-admin-card" style="border-top-color:var(--green)"><div class="home-admin-title">Presupuesto total</div><div class="home-admin-value" style="font-size:18px" id="inicio-stat-pres">—</div><div class="home-admin-sub">cartera completa</div></div>
+        <div class="home-admin-card" style="border-top-color:var(--amber)"><div class="home-admin-title">Tareas en curso</div><div class="home-admin-value" id="inicio-stat-tareas">—</div><div class="home-admin-sub">pendientes de completar</div></div>
+        <div class="home-admin-card" style="border-top-color:var(--red)"><div class="home-admin-title">Riesgos activos</div><div class="home-admin-value" id="inicio-stat-alertas">—</div><div class="home-admin-sub">requieren atención</div></div>
+      </div>
+      <div class="home-section-label">Acceso rápido</div>
+      <div class="home-modules-grid">
+        <div class="home-module-card" onclick="showPage('proyectos',document.querySelector('[data-page=proyectos]'))"><div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#4a9eff22"/><rect x="8" y="10" width="20" height="16" rx="2" stroke="#4a9eff" stroke-width="1.5" fill="none"/><path d="M8 15h20M13 8v4M23 8v4" stroke="#4a9eff" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="home-module-title">Proyectos</div><div class="home-module-desc">Cartera completa con presupuesto y progreso</div></div>
+        <div class="home-module-card" onclick="showPage('tareas',document.querySelector('[data-page=tareas]'))"><div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#2ecc8a22"/><rect x="9" y="8" width="18" height="20" rx="2" stroke="#2ecc8a" stroke-width="1.5" fill="none"/><path d="M13 15l3 3 7-7" stroke="#2ecc8a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 23h10" stroke="#2ecc8a" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="home-module-title">Tareas</div><div class="home-module-desc">Seguimiento de tareas por proyecto y responsable</div></div>
+        <div class="home-module-card" onclick="showPage('hitos',document.querySelector('[data-page=hitos]'))"><div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#f5a62322"/><circle cx="18" cy="18" r="7" stroke="#f5a623" stroke-width="1.5" fill="none"/><circle cx="18" cy="18" r="3" fill="#f5a623"/></svg></div><div class="home-module-title">Hitos</div><div class="home-module-desc">Puntos de control y entregables clave</div></div>
+        <div class="home-module-card" onclick="showPage('riesgos',document.querySelector('[data-page=riesgos]'))"><div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#e8404022"/><path d="M18 8L8 26h20L18 8z" stroke="#e84040" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M18 17v5M18 24v1" stroke="#e84040" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="home-module-title">Riesgos</div><div class="home-module-desc">Registro y mitigación de riesgos del portafolio</div></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="page" id="page-dashboard">
+      <div class="grid-4" id="kpi-grid"></div>
+      <div style="margin-bottom:24px">
+        <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--blue)"></div>Proyectos activos</div><button class="btn btn-ghost btn-sm" onclick="showPage('proyectos',document.querySelector('[data-page=proyectos]'))">Ver todos</button></div>
+        <div class="table-wrap" style="border:1px solid var(--border);border-radius:var(--radius)"><table><thead><tr><th>ID</th><th>Nombre</th><th>Estado</th><th>Progreso</th><th>Presupuesto</th></tr></thead><tbody id="dash-pry-table"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PROYECTOS -->
+    <div class="page" id="page-proyectos">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="pry-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)" id="pry-stat-curso">0</div><div class="stat-lbl">En curso</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="pry-stat-comp">0</div><div class="stat-lbl">Completados</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green);font-size:14px" id="pry-stat-pres">—</div><div class="stat-lbl">Presupuesto</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar proyecto…" oninput="filterTable('tbody-pry',this.value)"></div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-pry',this.value,9)"><option value="">Estado: todos</option><option>Planificado</option><option>En curso</option><option>Completado</option><option>Cancelado</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewPry()" style="margin-left:auto;background:var(--blue)"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nuevo proyecto</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Nombre</th><th>Categoría</th><th>Responsable</th><th>Inicio</th><th>Fin</th><th>Presupuesto</th><th>Gastado</th><th>Progreso</th><th>Estado</th><th>Prioridad</th><th>Acciones</th></tr></thead><tbody id="tbody-pry"></tbody></table>
+      </div>
+    </div>
+
+    <!-- TAREAS -->
+    <div class="page" id="page-tareas">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="tar-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)" id="tar-stat-curso">0</div><div class="stat-lbl">En curso</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="tar-stat-comp">0</div><div class="stat-lbl">Completadas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)" id="tar-stat-pend">0</div><div class="stat-lbl">Pendientes</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar tarea / proyecto…" oninput="filterTable('tbody-tar',this.value)"></div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-tar',this.value,6)"><option value="">Estado: todos</option><option>Pendiente</option><option>En curso</option><option>Completada</option><option>Bloqueada</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewTar()" style="margin-left:auto;background:var(--blue)"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nueva tarea</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Proyecto</th><th>Tarea</th><th>Asignado</th><th>Inicio</th><th>Fin</th><th>Estado</th><th>Prioridad</th><th>Obs</th><th>Acciones</th></tr></thead><tbody id="tbody-tar"></tbody></table>
+      </div>
+    </div>
+
+    <!-- HITOS -->
+    <div class="page" id="page-hitos">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="hit-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="hit-stat-comp">0</div><div class="stat-lbl">Completados</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)" id="hit-stat-pend">0</div><div class="stat-lbl">Pendientes</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar hito…" oninput="filterTable('tbody-hit',this.value)"></div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-hit',this.value,4)"><option value="">Estado: todos</option><option>Pendiente</option><option>Completado</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewHit()" style="margin-left:auto;background:var(--blue)"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nuevo hito</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Proyecto</th><th>Hito</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbody-hit"></tbody></table>
+      </div>
+    </div>
+
+    <!-- RIESGOS -->
+    <div class="page" id="page-riesgos">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="rie-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)" id="rie-stat-activos">0</div><div class="stat-lbl">Activos</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="rie-stat-cerrados">0</div><div class="stat-lbl">Cerrados</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar riesgo…" oninput="filterTable('tbody-rie',this.value)"></div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-rie',this.value,6)"><option value="">Estado: todos</option><option>Activo</option><option>Cerrado</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewRie()" style="margin-left:auto;background:var(--blue)"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nuevo riesgo</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Proyecto</th><th>Descripción</th><th>Probabilidad</th><th>Impacto</th><th>Mitigación</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbody-rie"></tbody></table>
+      </div>
+    </div>
+
+    <!-- REPORTES -->
+    <div class="page" id="page-reportes">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green);font-size:14px" id="rep-pres">—</div><div class="stat-lbl">Presupuesto total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber);font-size:14px" id="rep-gast">—</div><div class="stat-lbl">Gastado</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue);font-size:14px" id="rep-rest">—</div><div class="stat-lbl">Restante</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--teal)" id="rep-ejec">—</div><div class="stat-lbl">% Ejecución</div></div>
+      </div>
+      <div class="card">
+        <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--blue)"></div>Ejecución presupuestaria por proyecto</div></div>
+        <table><thead><tr><th>Proyecto</th><th>Presupuesto</th><th>Gastado</th><th>Ejecución</th><th>Estado</th></tr></thead><tbody id="rep-pry-table"></tbody></table>
+      </div>
+    </div>
+
+    <!-- CONFIG -->
+    <div class="page" id="page-config">
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px"><div class="section-dot" style="background:var(--blue)"></div>Información del módulo</div>
+        <div class="detail-row"><span class="detail-key">Módulo</span><span class="detail-val">Proyectos</span></div>
+        <div class="detail-row"><span class="detail-key">Empresa</span><span class="detail-val">GEA Services SRLS</span></div>
+        <div class="detail-row"><span class="detail-key">Moneda</span><span class="detail-val">Euros (€)</span></div>
+        <div class="detail-row"><span class="detail-key">Versión</span><span class="detail-val code">1.0.0</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- MODALES -->
+<div class="modal-overlay" id="modal-pry"><div class="modal" style="width:580px">
+  <div class="modal-header"><span class="modal-title" id="modal-pry-title">Nuevo Proyecto</span><div class="modal-close" onclick="closeModal('modal-pry')">×</div></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Nombre del proyecto</label><input class="form-input" id="pry-nombre" placeholder="Nombre descriptivo…"></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Categoría</label><select class="form-select" id="pry-categoria"></select></div><div class="form-group"><label class="form-label">Responsable</label><select class="form-select" id="pry-responsable"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="pry-estado"></select></div><div class="form-group"><label class="form-label">Prioridad</label><select class="form-select" id="pry-prioridad"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Inicio</label><input class="form-input" id="pry-inicio" type="date"></div><div class="form-group"><label class="form-label">Fin estimado</label><input class="form-input" id="pry-fin" type="date"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Presupuesto (€)</label><input class="form-input" id="pry-presupuesto" type="number" step="0.01" placeholder="0.00"></div><div class="form-group"><label class="form-label">Gastado (€)</label><input class="form-input" id="pry-gastado" type="number" step="0.01" value="0"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Progreso (%)</label><input class="form-input" id="pry-progreso" type="number" min="0" max="100" value="0"></div></div>
+    <div class="form-group"><label class="form-label">Equipo (nombres separados por coma)</label><input class="form-input" id="pry-equipo" placeholder="Ana García, Carlos Ruiz…"></div>
+    <div class="form-group"><label class="form-label">Descripción</label><textarea class="form-input" id="pry-descripcion" placeholder="Descripción del proyecto…"></textarea></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-pry')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="savePry()" style="background:var(--blue)">Guardar proyecto</button></div>
+</div></div>
+
+<div class="modal-overlay" id="modal-tar"><div class="modal">
+  <div class="modal-header"><span class="modal-title" id="modal-tar-title">Nueva Tarea</span><div class="modal-close" onclick="closeModal('modal-tar')">×</div></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Nombre de la tarea</label><input class="form-input" id="tar-nombre" placeholder="Descripción de la tarea…"></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Proyecto</label><select class="form-select" id="tar-proyecto"></select></div><div class="form-group"><label class="form-label">Asignado a</label><select class="form-select" id="tar-asignado"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Inicio</label><input class="form-input" id="tar-inicio" type="date"></div><div class="form-group"><label class="form-label">Fin</label><input class="form-input" id="tar-fin" type="date"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="tar-estado"></select></div><div class="form-group"><label class="form-label">Prioridad</label><select class="form-select" id="tar-prioridad"></select></div></div>
+    <div class="form-group"><label class="form-label">Observaciones</label><input class="form-input" id="tar-obs" placeholder="Notas adicionales…"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-tar')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="saveTar()" style="background:var(--blue)">Guardar tarea</button></div>
+</div></div>
+
+<div class="modal-overlay" id="modal-hit"><div class="modal" style="width:420px">
+  <div class="modal-header"><span class="modal-title" id="modal-hit-title">Nuevo Hito</span><div class="modal-close" onclick="closeModal('modal-hit')">×</div></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Nombre del hito</label><input class="form-input" id="hit-nombre" placeholder="Descripción del hito…"></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Proyecto</label><select class="form-select" id="hit-proyecto"></select></div><div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="hit-estado"></select></div></div>
+    <div class="form-group"><label class="form-label">Fecha objetivo</label><input class="form-input" id="hit-fecha" type="date"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-hit')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="saveHit()" style="background:var(--blue)">Guardar hito</button></div>
+</div></div>
+
+<div class="modal-overlay" id="modal-rie"><div class="modal">
+  <div class="modal-header"><span class="modal-title" id="modal-rie-title">Nuevo Riesgo</span><div class="modal-close" onclick="closeModal('modal-rie')">×</div></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Proyecto</label><select class="form-select" id="rie-proyecto"></select></div>
+    <div class="form-group"><label class="form-label">Descripción del riesgo</label><textarea class="form-input" id="rie-descripcion" placeholder="Describe el riesgo identificado…"></textarea></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Probabilidad</label><select class="form-select" id="rie-probabilidad"></select></div><div class="form-group"><label class="form-label">Impacto</label><select class="form-select" id="rie-impacto"></select></div></div>
+    <div class="form-group"><label class="form-label">Plan de mitigación</label><textarea class="form-input" id="rie-mitigacion" placeholder="Acciones para reducir o eliminar el riesgo…"></textarea></div>
+    <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="rie-estado"></select></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-rie')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="saveRie()" style="background:var(--blue)">Guardar riesgo</button></div>
+</div></div>
+
+<div class="modal-overlay" id="modal-confirm"><div class="modal" style="width:380px">
+  <div class="modal-header"><span class="modal-title">Confirmar acción</span><div class="modal-close" onclick="closeModal('modal-confirm')">×</div></div>
+  <div class="modal-body"><p id="confirm-msg" style="font-size:13px;color:var(--text2);line-height:1.6"></p></div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-confirm')">Cancelar</button><button class="btn btn-primary btn-sm" id="confirm-ok-btn" style="background:var(--red)">Confirmar</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+
+  <!-- GEA NAV: topbar unificada -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.GEA_NAV) GEA_NAV.init({ module: 'proyectos', label: 'Proyectos' });
+      if (window.GEA_AUTH) GEA_AUTH.updateUI();
+    });
+  </script>
+</body></html>

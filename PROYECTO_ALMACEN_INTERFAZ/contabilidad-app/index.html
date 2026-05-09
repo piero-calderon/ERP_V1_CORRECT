@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEA Services — Sistema de Contabilidad</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .kpi-purple { border-left: 3px solid var(--purple); }
+    .badge.b-purple { background: var(--purplebg); color: var(--purple); border-color: var(--purple); }
+    .badge.b-teal   { background: var(--tealg);    color: var(--teal);   border-color: var(--teal);   }
+  </style>
+  <!-- ═══ GEA SHARED — NO EDITAR MANUALMENTE ═══
+       Tokens de diseño, auth y API client centralizados.
+       Para ajustes visuales: editar shared/tokens.css
+       Para cambiar auth: editar shared/auth.js
+       Para conectar backend: editar shared/api-client.js
+  ═══════════════════════════════════════════════════ -->
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <script src="../shared/auth.js"></script>
+  <script>
+    // Guard síncrono: redirige antes de que el DOM se pinte
+    (function() { GEA_AUTH.guard(); })();
+  </script>
+  <script src="../shared/api-client.js" defer></script>
+  <script src="../shared/nav.js" defer></script>
+</head>
+<body>
+
+<div id="app-wrapper" style="display:flex">
+
+<!-- ============================================================
+     SIDEBAR
+============================================================ -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-badge">
+      <div class="logo-icon" style="background:var(--purple)">GEA</div>
+      <div>
+        <div class="logo-text">GEA Services</div>
+        <div class="logo-sub">SRLS · Contabilidad</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" data-page="inicio" onclick="showPage('inicio', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1L1 7h2v7h4v-4h2v4h4V7h2L8 1z"/></svg>
+        Inicio
+      </div>
+      <div class="nav-item" data-page="dashboard" onclick="showPage('dashboard', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+        Dashboard
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Contabilidad</div>
+      <div class="nav-item" data-page="asientos" onclick="showPage('asientos', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h12M2 6h8M2 9h10M2 12h6"/></svg>
+        Libro Diario
+      </div>
+      <div class="nav-item" data-page="plan" onclick="showPage('plan', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="14" height="12" rx="1.5"/><path d="M1 6h14M5 6v8"/></svg>
+        Plan de Cuentas
+      </div>
+      <div class="nav-item" data-page="comprobantes" onclick="showPage('comprobantes', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="1" width="12" height="14" rx="1.5"/><path d="M5 5h6M5 8h6M5 11h3"/></svg>
+        Comprobantes
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Tesorería</div>
+      <div class="nav-item" data-page="cxc" onclick="showPage('cxc', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+        Cuentas por Cobrar
+      </div>
+      <div class="nav-item" data-page="cxp" onclick="showPage('cxp', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="14" height="9" rx="1.5"/><path d="M1 7h14"/><path d="M4 11h2M9 11h3"/></svg>
+        Cuentas por Pagar
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Análisis</div>
+      <div class="nav-item" data-page="reportes" onclick="showPage('reportes', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12l3-4 3 2 3-5 3 3"/><rect x="1" y="1" width="14" height="14" rx="2"/></svg>
+        Reportes
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Sistema</div>
+      <div class="nav-item" data-page="config" onclick="showPage('config', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M3.2 12.8l1.4-1.4M11.4 4.6l1.4-1.4"/></svg>
+        Configuración
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar" id="user-avatar-initials">AG</div>
+      <div class="user-info">
+        <div class="user-name" id="session-user-name">Contador</div>
+        <div class="user-role" id="session-user-role">Contabilidad</div>
+      </div>
+    </div>
+    <div class="logout-btn" onclick="logoutUser()" title="Cerrar sesión">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 14H3C1.895 14 1 13.105 1 12V4C1 2.895 1.895 2 3 2H6M10 11L14 8M14 8L10 5M14 8H4"/></svg>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================
+     MAIN
+============================================================ -->
+<div class="main">
+  <header class="topbar">
+    <div>
+      <span class="page-title" id="page-title">Inicio</span>
+      <span class="page-sub"   id="page-sub">— Panel de acceso rápido</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v9M4 7l4 4 4-4"/><path d="M2 13h12"/></svg>
+        Exportar CSV
+      </button>
+      <button class="btn btn-ghost btn-sm" onclick="downloadBackup()" style="border-color:var(--purple);color:var(--purple)">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2"/><path d="M8 1v8M5 6l3 3 3-3"/></svg>
+        Backup JSON
+      </button>
+      <div class="notif-btn" onclick="toggleNotifPanel()" title="Alertas contables">
+        <div class="notif-dot" id="notif-dot"></div>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1a5 5 0 015 5v3l1.5 2H1.5L3 9V6a5 5 0 015-5z"/><path d="M6 13a2 2 0 004 0"/></svg>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openNewModal()" style="background:var(--purple)">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+        Nuevo registro
+      </button>
+    </div>
+  </header>
+
+  <div class="content">
+
+
+    <!-- ======================================================
+         PAGE: INICIO
+    ====================================================== -->
+    <div class="page active" id="page-inicio">
+
+      <!-- Banner de bienvenida -->
+      <div class="welcome-banner">
+        <div>
+          <div class="welcome-label">BIENVENIDO DE VUELTA</div>
+          <div class="welcome-name">Hola, <span id="inicio-user-name">Usuario</span> 👋</div>
+          <div class="welcome-date" id="inicio-date"></div>
+        </div>
+        <div class="welcome-status">
+          <span class="status-dot"></span> Sistema activo
+        </div>
+      </div>
+
+      <div class="home-section-label">Resumen del período</div>
+      <div class="home-admin-grid" style="margin-bottom:28px">
+        <div class="home-admin-card" style="border-top-color:var(--purple)">
+          <div class="home-admin-title">Asientos registrados</div>
+          <div class="home-admin-value" id="inicio-stat-asientos">—</div>
+          <div class="home-admin-sub">en el libro diario</div>
+        </div>
+        <div class="home-admin-card" style="border-top-color:var(--green)">
+          <div class="home-admin-title">Ventas del período</div>
+          <div class="home-admin-value" style="font-size:18px" id="inicio-stat-ventas">—</div>
+          <div class="home-admin-sub">comprobantes emitidos</div>
+        </div>
+        <div class="home-admin-card" style="border-top-color:var(--blue)">
+          <div class="home-admin-title">Utilidad acumulada</div>
+          <div class="home-admin-value" style="font-size:18px" id="inicio-stat-utilidad">—</div>
+          <div class="home-admin-sub">ingresos menos egresos</div>
+        </div>
+        <div class="home-admin-card" style="border-top-color:var(--red)">
+          <div class="home-admin-title">Alertas activas</div>
+          <div class="home-admin-value" id="inicio-stat-alertas">—</div>
+          <div class="home-admin-sub">requieren atención</div>
+        </div>
+      </div>
+
+      <div class="home-section-label">Acceso rápido</div>
+      <div class="home-modules-grid">
+        <div class="home-module-card" onclick="showPage('asientos', document.querySelector('[data-page=asientos]'))">
+          <div class="home-module-icon">
+            <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#9b7dff22"/><path d="M9 10h18M9 15h12M9 20h15M9 25h8" stroke="#9b7dff" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="home-module-title">Libro Diario</div>
+          <div class="home-module-desc">Registro de asientos contables con partida doble</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('plan', document.querySelector('[data-page=plan]'))">
+          <div class="home-module-icon">
+            <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#4a9eff22"/><rect x="8" y="9" width="20" height="18" rx="2" stroke="#4a9eff" stroke-width="1.5" fill="none"/><path d="M8 14h20M13 14v13" stroke="#4a9eff" stroke-width="1.5"/></svg>
+          </div>
+          <div class="home-module-title">Plan de Cuentas</div>
+          <div class="home-module-desc">Catálogo de cuentas PCGE con saldos actualizados</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('comprobantes', document.querySelector('[data-page=comprobantes]'))">
+          <div class="home-module-icon">
+            <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#2ecc8a22"/><rect x="9" y="7" width="18" height="22" rx="2" stroke="#2ecc8a" stroke-width="1.5" fill="none"/><path d="M13 13h10M13 17h10M13 21h6" stroke="#2ecc8a" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="home-module-title">Comprobantes</div>
+          <div class="home-module-desc">Facturas, boletas y notas de crédito con IGV</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('reportes', document.querySelector('[data-page=reportes]'))">
+          <div class="home-module-icon">
+            <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#f5a62322"/><path d="M8 26l4-6 4 3 4-8 4 4" stroke="#f5a623" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="home-module-title">Reportes</div>
+          <div class="home-module-desc">Balance General y Estado de Resultados</div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: DASHBOARD
+    ====================================================== -->
+    <div class="page" id="page-dashboard">
+      <div class="grid-4" id="kpi-grid"></div>
+
+      <div style="margin-bottom:24px">
+        <div class="section-header">
+          <div class="section-title"><div class="section-dot" style="background:var(--purple)"></div>Últimos asientos contables</div>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('asientos', document.querySelector('[data-page=asientos]'))">Ver todos</button>
+        </div>
+        <div class="table-wrap" style="border:1px solid var(--border);border-radius:var(--radius)">
+          <table>
+            <thead><tr><th>ID</th><th>Fecha</th><th>Glosa</th><th>Tipo</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="dash-ast-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:24px">
+        <div>
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--blue)"></div>Posición financiera</div></div>
+          <div class="card" id="dash-balance-resumen"></div>
+        </div>
+        <div>
+          <div class="section-header">
+            <div class="section-title"><div class="section-dot" style="background:var(--purple)"></div>Ingresos vs Egresos</div>
+            <div style="display:flex;gap:10px;font-size:11px;color:var(--text3)">
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--purple);display:inline-block"></span>Ingresos</span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--red);display:inline-block"></span>Egresos</span>
+            </div>
+          </div>
+          <div class="card"><div class="chart-area" id="dash-chart"></div></div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: LIBRO DIARIO
+    ====================================================== -->
+    <div class="page" id="page-asientos">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="ast-stat-total">0</div><div class="stat-lbl">Total asientos</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)"  id="ast-stat-contabilizados">0</div><div class="stat-lbl">Contabilizados</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)"  id="ast-stat-borradores">0</div><div class="stat-lbl">Borradores</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green);font-size:16px" id="ast-stat-monto">—</div><div class="stat-lbl">Monto total</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar asiento / glosa…" oninput="filterTable('tbody-asientos', this.value)">
+          </div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-asientos', this.value, 3)">
+            <option value="">Tipo: todos</option>
+            <option>Venta</option><option>Compra</option><option>Planilla</option><option>Gasto</option><option>Ajuste</option>
+          </select>
+          <select class="select-filter" onchange="filterTableSelect('tbody-asientos', this.value, 6)">
+            <option value="">Estado: todos</option>
+            <option>Borrador</option><option>Contabilizado</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openNewAsiento()" style="margin-left:auto;background:var(--purple)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Nuevo asiento
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Fecha</th><th>Glosa</th><th>Tipo</th><th>Partidas</th><th>Total</th><th>Estado</th><th>Usuario</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-asientos"></tbody>
+        </table>
+      </div>
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: PLAN DE CUENTAS
+    ====================================================== -->
+    <div class="page" id="page-plan">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="plan-stat-total">0</div><div class="stat-lbl">Total cuentas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)"   id="plan-stat-activos">0</div><div class="stat-lbl">Activo</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)"  id="plan-stat-pasivos">0</div><div class="stat-lbl">Pasivo</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)"  id="plan-stat-ing">0</div><div class="stat-lbl">Ingreso</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)"    id="plan-stat-egr">0</div><div class="stat-lbl">Egreso</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar cuenta / código…" oninput="filterTable('tbody-plan', this.value)">
+          </div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-plan', this.value, 2)">
+            <option value="">Tipo: todos</option>
+            <option>Activo</option><option>Pasivo</option><option>Patrimonio</option><option>Ingreso</option><option>Egreso</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openNewCuenta()" style="margin-left:auto;background:var(--purple)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Nueva cuenta
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>Código</th><th>Denominación</th><th>Tipo</th><th>Saldo</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-plan"></tbody>
+        </table>
+      </div>
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: COMPROBANTES
+    ====================================================== -->
+    <div class="page" id="page-comprobantes">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="cmp-stat-total">0</div><div class="stat-lbl">Total comp.</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)"  id="cmp-stat-emitidas">0</div><div class="stat-lbl">Emitidos</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--text2);font-size:14px" id="cmp-stat-gravado">—</div><div class="stat-lbl">Base gravada</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber);font-size:14px" id="cmp-stat-igv">—</div><div class="stat-lbl">IGV (18%)</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green);font-size:14px" id="cmp-stat-total2">—</div><div class="stat-lbl">Total ventas</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar comprobante / cliente…" oninput="filterTable('tbody-comprobantes', this.value)">
+          </div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-comprobantes', this.value, 8)">
+            <option value="">Estado: todos</option>
+            <option>Borrador</option><option>Emitida</option><option>Anulada</option>
+          </select>
+          <select class="select-filter" onchange="filterTableSelect('tbody-comprobantes', this.value, 1)">
+            <option value="">Tipo: todos</option>
+            <option>Factura</option><option>Boleta</option><option>Nota de Crédito</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openNewCmp()" style="margin-left:auto;background:var(--purple)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Nuevo comprobante
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Tipo</th><th>Fecha</th><th>Cliente</th><th>RUC</th><th>Gravado</th><th>IGV</th><th>Total</th><th>Estado</th><th>Asiento</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-comprobantes"></tbody>
+        </table>
+      </div>
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: CUENTAS POR COBRAR
+    ====================================================== -->
+    <div class="page" id="page-cxc">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="cxc-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)"  id="cxc-stat-pend">0</div><div class="stat-lbl">Pendientes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)"    id="cxc-stat-venc">0</div><div class="stat-lbl">Vencidas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber);font-size:14px" id="cxc-stat-saldo">—</div><div class="stat-lbl">Saldo total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green);font-size:14px" id="cxc-stat-cobrado">—</div><div class="stat-lbl">Cobrado</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar cliente / comprobante…" oninput="filterTable('tbody-cxc', this.value)">
+          </div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-cxc', this.value, 8)">
+            <option value="">Estado: todos</option>
+            <option>Pendiente</option><option>Cobrado</option><option>Parcial</option><option>Vencido</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openNewCxc()" style="margin-left:auto;background:var(--purple)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Nueva CxC
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Cliente</th><th>Comprobante</th><th>Emisión</th><th>Vencimiento</th><th>Monto</th><th>Pagado</th><th>Saldo</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-cxc"></tbody>
+        </table>
+      </div>
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: CUENTAS POR PAGAR
+    ====================================================== -->
+    <div class="page" id="page-cxp">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="cxp-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)"  id="cxp-stat-pend">0</div><div class="stat-lbl">Pendientes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)"    id="cxp-stat-venc">0</div><div class="stat-lbl">Vencidas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber);font-size:14px" id="cxp-stat-saldo">—</div><div class="stat-lbl">Saldo total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green);font-size:14px" id="cxp-stat-pagado">—</div><div class="stat-lbl">Pagado</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar proveedor / comprobante…" oninput="filterTable('tbody-cxp', this.value)">
+          </div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-cxp', this.value, 8)">
+            <option value="">Estado: todos</option>
+            <option>Pendiente</option><option>Pagado</option><option>Vencido</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openNewCxp()" style="margin-left:auto;background:var(--purple)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Nueva CxP
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Proveedor</th><th>Comprobante</th><th>Emisión</th><th>Vencimiento</th><th>Monto</th><th>Pagado</th><th>Saldo</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-cxp"></tbody>
+        </table>
+      </div>
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: REPORTES
+    ====================================================== -->
+    <div class="page" id="page-reportes">
+      <div class="grid-2" style="margin-bottom:24px">
+        <div class="card">
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--blue)"></div>Balance General</div></div>
+          <div id="rep-balance"></div>
+        </div>
+        <div class="card">
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--purple)"></div>Estado de Resultados</div></div>
+          <div id="rep-resultados"></div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: CONFIGURACIÓN
+    ====================================================== -->
+    <div class="page" id="page-config">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:16px"><div class="section-dot" style="background:var(--purple)"></div>Períodos contables (<span id="cfg-periodos-count">0</span>)</div>
+          <div id="cfg-periodos-list"></div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <input class="form-input" id="cfg-new-periodo" placeholder="Ej: Junio 2025…" style="flex:1;padding:7px 10px;font-size:12px">
+            <button class="btn btn-primary btn-sm" onclick="addPeriodo()" style="background:var(--purple)">Agregar</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:16px"><div class="section-dot" style="background:var(--blue)"></div>Información del módulo</div>
+          <div class="detail-row"><span class="detail-key">Módulo</span><span class="detail-val">Contabilidad</span></div>
+          <div class="detail-row"><span class="detail-key">Versión</span><span class="detail-val code">1.0.0</span></div>
+          <div class="detail-row"><span class="detail-key">Empresa</span><span class="detail-val">GEA Services SRLS</span></div>
+          <div class="detail-row"><span class="detail-key">Ejercicio</span><span class="detail-val code">2025</span></div>
+          <div class="detail-row"><span class="detail-key">Moneda</span><span class="detail-val">Euros (€)</span></div>
+          <div class="detail-row"><span class="detail-key">IGV</span><span class="detail-val code">18%</span></div>
+          <div class="detail-row"><span class="detail-key">Plan de cuentas</span><span class="detail-val">PCGE (Perú)</span></div>
+        </div>
+      </div>
+    </div>
+
+
+  </div><!-- end .content -->
+</div><!-- end .main -->
+</div><!-- end #app-wrapper -->
+
+
+<!-- ============================================================
+     MODALES
+============================================================ -->
+
+<!-- Modal: Asiento -->
+<div class="modal-overlay" id="modal-asiento">
+  <div class="modal" style="width:640px">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-ast-title">Nuevo Asiento Contable</span>
+      <div class="modal-close" onclick="closeModal('modal-asiento')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Glosa / Descripción</label><input class="form-input" id="ast-glosa" placeholder="Descripción del asiento…"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="ast-fecha" type="date"></div>
+        <div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="ast-tipo"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="ast-estado"></select></div>
+        <div class="form-group"><label class="form-label">Usuario</label><select class="form-select" id="ast-usuario"></select></div>
+      </div>
+      <!-- Partidas -->
+      <div style="margin-top:4px">
+        <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;margin-bottom:8px">Partidas</div>
+        <div style="display:grid;grid-template-columns:100px 1fr 1fr auto;gap:6px;margin-bottom:6px">
+          <input class="form-input" id="ast-p-cuenta" placeholder="Cta." style="padding:6px 8px;font-size:12px">
+          <input class="form-input" id="ast-p-debe"   placeholder="Debe €" type="number" step="0.01" style="padding:6px 8px;font-size:12px">
+          <input class="form-input" id="ast-p-haber"  placeholder="Haber €" type="number" step="0.01" style="padding:6px 8px;font-size:12px">
+          <button class="btn btn-primary btn-sm" onclick="addPartida()" style="background:var(--purple);padding:6px 14px">+</button>
+        </div>
+        <div class="table-wrap" style="border:1px solid var(--border)">
+          <table>
+            <thead><tr><th>Cuenta</th><th>Denominación</th><th>Debe</th><th>Haber</th><th></th></tr></thead>
+            <tbody id="ast-partidas-tbody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 12px;background:var(--bg3);border-radius:6px">
+          <div style="font-size:11px;color:var(--text3)">
+            Debe: <span id="ast-tot-debe" style="color:var(--green);font-family:var(--mono)">€ 0.00</span> &nbsp;|&nbsp;
+            Haber: <span id="ast-tot-haber" style="color:var(--amber);font-family:var(--mono)">€ 0.00</span>
+          </div>
+          <span id="ast-balance-status" style="font-size:11px;font-weight:600">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-asiento')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveAsiento()" style="background:var(--purple)">Guardar asiento</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Comprobante -->
+<div class="modal-overlay" id="modal-comprobante">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-cmp-title">Nuevo Comprobante</span>
+      <div class="modal-close" onclick="closeModal('modal-comprobante')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Tipo de comprobante</label><select class="form-select" id="cmp-tipo"></select></div>
+        <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="cmp-fecha" type="date"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Cliente / Razón social</label><input class="form-input" id="cmp-cliente" placeholder="Nombre del cliente…"></div>
+        <div class="form-group"><label class="form-label">RUC / DNI</label><input class="form-input" id="cmp-ruc" placeholder="20XXXXXXXXX"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Monto gravado (€) — IGV se calcula automáticamente al 18%</label>
+        <input class="form-input" id="cmp-gravado" type="number" step="0.01" placeholder="0.00">
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="cmp-estado"></select></div>
+        <div class="form-group"><label class="form-label">Asiento vinculado</label><input class="form-input" id="cmp-asiento" placeholder="AST-XXX (opcional)"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-comprobante')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveCmp()" style="background:var(--purple)">Guardar comprobante</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: CxC -->
+<div class="modal-overlay" id="modal-cxc">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-cxc-title">Nueva Cuenta por Cobrar</span>
+      <div class="modal-close" onclick="closeModal('modal-cxc')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Cliente</label><input class="form-input" id="cxc-cliente" placeholder="Nombre del cliente…"></div>
+        <div class="form-group"><label class="form-label">Comprobante</label><input class="form-input" id="cxc-comprobante" placeholder="FAC-XXXX"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Monto total</label><input class="form-input" id="cxc-monto" type="number" step="0.01" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Monto pagado</label><input class="form-input" id="cxc-pagado" type="number" step="0.01" placeholder="0.00"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fecha emisión</label><input class="form-input" id="cxc-emision" type="date"></div>
+        <div class="form-group"><label class="form-label">Fecha vencimiento</label><input class="form-input" id="cxc-vencimiento" type="date"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="cxc-estado"></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-cxc')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveCxc()" style="background:var(--purple)">Guardar CxC</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: CxP -->
+<div class="modal-overlay" id="modal-cxp">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-cxp-title">Nueva Cuenta por Pagar</span>
+      <div class="modal-close" onclick="closeModal('modal-cxp')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Proveedor</label><input class="form-input" id="cxp-proveedor" placeholder="Nombre del proveedor…"></div>
+        <div class="form-group"><label class="form-label">Comprobante / OC</label><input class="form-input" id="cxp-comprobante" placeholder="OC-XXXX"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Monto total</label><input class="form-input" id="cxp-monto" type="number" step="0.01" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Monto pagado</label><input class="form-input" id="cxp-pagado" type="number" step="0.01" placeholder="0.00"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fecha emisión</label><input class="form-input" id="cxp-emision" type="date"></div>
+        <div class="form-group"><label class="form-label">Fecha vencimiento</label><input class="form-input" id="cxp-vencimiento" type="date"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="cxp-estado"></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-cxp')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveCxp()" style="background:var(--purple)">Guardar CxP</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Cuenta del Plan -->
+<div class="modal-overlay" id="modal-cuenta">
+  <div class="modal" style="width:420px">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-cuenta-title">Nueva Cuenta Contable</span>
+      <div class="modal-close" onclick="closeModal('modal-cuenta')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Código PCGE</label><input class="form-input" id="cuenta-codigo" placeholder="Ej: 1041"></div>
+        <div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="cuenta-tipo"></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Denominación</label><input class="form-input" id="cuenta-nombre" placeholder="Nombre de la cuenta…"></div>
+      <div class="form-group"><label class="form-label">Saldo inicial (€)</label><input class="form-input" id="cuenta-saldo" type="number" step="0.01" placeholder="0.00"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-cuenta')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveCuenta()" style="background:var(--purple)">Guardar cuenta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Detalle -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal" style="width:580px">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-detail-title">Detalle</span>
+      <div class="modal-close" onclick="closeModal('modal-detail')">×</div>
+    </div>
+    <div class="modal-body" id="detail-content"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-detail')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Confirmar -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="width:380px">
+    <div class="modal-header">
+      <span class="modal-title">Confirmar acción</span>
+      <div class="modal-close" onclick="closeModal('modal-confirm')">×</div>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-msg" style="font-size:13px;color:var(--text2);line-height:1.6"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-confirm')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="confirm-ok-btn" style="background:var(--red)">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+
+<!-- ============================================================
+     SCRIPTS
+============================================================ -->
+<script src="js/data.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/modules/navigation.js"></script>
+<script src="js/modules/modals.js"></script>
+<script src="js/modules/crud.js"></script>
+<script src="js/render/pages.js"></script>
+<script src="js/app.js"></script>
+
+
+  <!-- GEA NAV: topbar unificada -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.GEA_NAV) GEA_NAV.init({ module: 'contabilidad', label: 'Contabilidad' });
+      if (window.GEA_AUTH) GEA_AUTH.updateUI();
+    });
+  </script>
+</body>
+</html>

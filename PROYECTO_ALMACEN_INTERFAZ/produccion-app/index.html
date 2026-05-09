@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEA Services — Sistema de Producción</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- ═══ GEA SHARED — NO EDITAR MANUALMENTE ═══
+       Tokens de diseño, auth y API client centralizados.
+       Para ajustes visuales: editar shared/tokens.css
+       Para cambiar auth: editar shared/auth.js
+       Para conectar backend: editar shared/api-client.js
+  ═══════════════════════════════════════════════════ -->
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <script src="../shared/auth.js"></script>
+  <script>
+    // Guard síncrono: redirige antes de que el DOM se pinte
+    (function() { GEA_AUTH.guard(); })();
+  </script>
+  <script src="../shared/api-client.js" defer></script>
+  <script src="../shared/nav.js" defer></script>
+</head>
+<body>
+
+<div id="app-wrapper" style="display:flex">
+
+<!-- ============================================================
+     SIDEBAR
+============================================================ -->
+<nav class="sidebar">
+
+  <div class="logo">
+    <div class="logo-badge">
+      <div class="logo-icon" style="background:var(--blue)">GEA</div>
+      <div>
+        <div class="logo-text">GEA Services</div>
+        <div class="logo-sub">SRLS · Producción</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" data-page="inicio" onclick="showPage('inicio', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1L1 7h2v7h4v-4h2v4h4V7h2L8 1z"/></svg>
+        Inicio
+      </div>
+      <div class="nav-item" data-page="dashboard" onclick="showPage('dashboard', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+        Dashboard
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Producción</div>
+      <div class="nav-item" data-page="ordenes" onclick="showPage('ordenes', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="1" width="12" height="14" rx="1.5"/><path d="M5 5h6M5 8h6M5 11h3"/></svg>
+        Órdenes de Producción
+      </div>
+      <div class="nav-item" data-page="maquinas" onclick="showPage('maquinas', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="10" height="8" rx="1"/><path d="M1 7h2M13 7h2M6 1v3M10 1v3M6 12v3M10 12v3"/></svg>
+        Máquinas
+      </div>
+      <div class="nav-item" data-page="calidad" onclick="showPage('calidad', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M5.5 8l2 2L11 5.5"/></svg>
+        Control de Calidad
+      </div>
+      <div class="nav-item" data-page="mantenimiento" onclick="showPage('mantenimiento', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12.5 3.5L9 7l-2-2 3.5-3.5A4 4 0 004 7.5l-2.5 2.5 2 2 2.5-2.5A4 4 0 1012.5 3.5z"/></svg>
+        Mantenimiento
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Análisis</div>
+      <div class="nav-item" data-page="reportes" onclick="showPage('reportes', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12l3-4 3 2 3-5 3 3"/><rect x="1" y="1" width="14" height="14" rx="2"/></svg>
+        Reportes
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Sistema</div>
+      <div class="nav-item" data-page="config" onclick="showPage('config', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M3.2 12.8l1.4-1.4M11.4 4.6l1.4-1.4"/></svg>
+        Configuración
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar" id="user-avatar-initials">JP</div>
+      <div class="user-info">
+        <div class="user-name" id="session-user-name">Operario</div>
+        <div class="user-role" id="session-user-role">Producción</div>
+      </div>
+    </div>
+    <div class="logout-btn" onclick="logoutUser()" title="Cerrar sesión">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 14H3C1.895 14 1 13.105 1 12V4C1 2.895 1.895 2 3 2H6M10 11L14 8M14 8L10 5M14 8H4"/></svg>
+    </div>
+  </div>
+
+</nav>
+<!-- END SIDEBAR -->
+
+
+<!-- ============================================================
+     MAIN
+============================================================ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div>
+      <span class="page-title" id="page-title">Inicio</span>
+      <span class="page-sub"   id="page-sub">— Panel de acceso rápido</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v9M4 7l4 4 4-4"/><path d="M2 13h12"/></svg>
+        Exportar CSV
+      </button>
+      <button class="btn btn-ghost btn-sm" onclick="downloadBackup()" style="border-color:var(--green);color:var(--green)">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2"/><path d="M8 1v8M5 6l3 3 3-3"/></svg>
+        Backup JSON
+      </button>
+      <div class="notif-btn" onclick="toggleNotifPanel()" title="Alertas de producción">
+        <div class="notif-dot" id="notif-dot"></div>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1a5 5 0 015 5v3l1.5 2H1.5L3 9V6a5 5 0 015-5z"/><path d="M6 13a2 2 0 004 0"/></svg>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openNewModal()" style="background:var(--blue)">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+        Nuevo registro
+      </button>
+    </div>
+  </header>
+  <!-- END Topbar -->
+
+  <div class="content">
+
+
+    <!-- ======================================================
+         PAGE: INICIO
+    ====================================================== -->
+    <div class="page active" id="page-inicio">
+
+      <!-- Banner de bienvenida -->
+      <div class="welcome-banner">
+        <div>
+          <div class="welcome-label">BIENVENIDO DE VUELTA</div>
+          <div class="welcome-name">Hola, <span id="inicio-user-name">Usuario</span> 👋</div>
+          <div class="welcome-date" id="inicio-date"></div>
+        </div>
+        <div class="welcome-status">
+          <span class="status-dot"></span> Sistema activo
+        </div>
+      </div>
+
+      <div class="home-section-label">Resumen de hoy</div>
+      <div class="home-admin-grid" style="margin-bottom:28px">
+        <div class="home-admin-card" style="border-top-color:var(--blue)">
+          <div class="home-admin-title">Órdenes totales</div>
+          <div class="home-admin-value" id="inicio-stat-ordenes">—</div>
+          <div class="home-admin-sub">órdenes en el sistema</div>
+        </div>
+        <div class="home-admin-card" style="border-top-color:var(--green)">
+          <div class="home-admin-title">Máquinas operativas</div>
+          <div class="home-admin-value" id="inicio-stat-maquinas">—</div>
+          <div class="home-admin-sub">disponibles ahora</div>
+        </div>
+        <div class="home-admin-card" style="border-top-color:var(--amber)">
+          <div class="home-admin-title">Eficiencia general</div>
+          <div class="home-admin-value" id="inicio-stat-ef">—</div>
+          <div class="home-admin-sub">producido vs meta</div>
+        </div>
+        <div class="home-admin-card" style="border-top-color:var(--red)">
+          <div class="home-admin-title">Alertas activas</div>
+          <div class="home-admin-value" id="inicio-stat-alertas">—</div>
+          <div class="home-admin-sub">requieren atención</div>
+        </div>
+      </div>
+
+      <div class="home-section-label">Acceso rápido</div>
+      <div class="home-modules-grid">
+        <div class="home-module-card" onclick="showPage('ordenes', document.querySelector('[data-page=ordenes]'))">
+          <div class="home-module-icon">
+            <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#4a9eff22"/><path d="M10 10h16v16H10z" rx="2" stroke="#4a9eff" stroke-width="1.5" fill="none"/><path d="M13 15h10M13 19h10M13 23h6" stroke="#4a9eff" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="home-module-title">Órdenes de Producción</div>
+          <div class="home-module-desc">Gestión de órdenes, seguimiento de avance y prioridades</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('maquinas', document.querySelector('[data-page=maquinas]'))">
+          <div class="home-module-icon">
+            <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#f5a62322"/><rect x="9" y="12" width="18" height="12" rx="2" stroke="#f5a623" stroke-width="1.5" fill="none"/><path d="M7 17h2M27 17h2M14 7v5M22 7v5M14 24v5M22 24v5" stroke="#f5a623" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="home-module-title">Máquinas</div>
+          <div class="home-module-desc">Estado, turno y operarios asignados por máquina</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('calidad', document.querySelector('[data-page=calidad]'))">
+          <div class="home-module-icon">
+            <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#2ecc8a22"/><circle cx="18" cy="18" r="9" stroke="#2ecc8a" stroke-width="1.5" fill="none"/><path d="M13 18l3.5 3.5L23 14" stroke="#2ecc8a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="home-module-title">Control de Calidad</div>
+          <div class="home-module-desc">Inspecciones, lotes aprobados y tasa de rechazo</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('mantenimiento', document.querySelector('[data-page=mantenimiento]'))">
+          <div class="home-module-icon">
+            <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#9b7dff22"/><path d="M24 10l-5 5-3-3 5-5A6 6 0 009 16l-4 4 3 3 4-4A6 6 0 1024 10z" stroke="#9b7dff" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="home-module-title">Mantenimiento</div>
+          <div class="home-module-desc">Plan preventivo, correctivo y predictivo de equipos</div>
+        </div>
+      </div>
+
+    </div>
+    <!-- END PAGE INICIO -->
+
+
+    <!-- ======================================================
+         PAGE: DASHBOARD
+    ====================================================== -->
+    <div class="page" id="page-dashboard">
+
+      <div class="grid-4" id="kpi-grid"></div>
+
+      <div class="grid-2" style="margin-bottom:24px">
+        <!-- Órdenes recientes -->
+        <div class="card" style="grid-column:1/-1">
+          <div class="section-header">
+            <div class="section-title"><div class="section-dot" style="background:var(--blue)"></div>Órdenes recientes</div>
+            <button class="btn btn-ghost btn-sm" onclick="showPage('ordenes', document.querySelector('[data-page=ordenes]'))">Ver todas</button>
+          </div>
+          <div class="table-wrap" style="border:none">
+            <table>
+              <thead><tr><th>ID</th><th>Producto</th><th>Línea</th><th>Progreso</th><th>Estado</th><th>Prioridad</th><th></th></tr></thead>
+              <tbody id="dash-ordenes-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:24px">
+        <!-- Máquinas -->
+        <div>
+          <div class="section-header">
+            <div class="section-title"><div class="section-dot" style="background:var(--amber)"></div>Estado de máquinas</div>
+          </div>
+          <div id="dash-maquinas-cards" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
+        </div>
+        <!-- Calidad -->
+        <div>
+          <div class="section-header">
+            <div class="section-title"><div class="section-dot" style="background:var(--green)"></div>Calidad — Resumen</div>
+          </div>
+          <div class="card" id="dash-calidad-resumen"></div>
+        </div>
+      </div>
+
+      <!-- Gráfico producción semanal -->
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title"><div class="section-dot"></div>Producción vs Meta semanal</div>
+          <div style="display:flex;gap:12px;font-size:11px;color:var(--text3)">
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--blue);display:inline-block"></span>Producido</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--text3);display:inline-block"></span>Meta</span>
+          </div>
+        </div>
+        <div class="chart-area" id="dash-chart"></div>
+      </div>
+
+    </div>
+    <!-- END PAGE DASHBOARD -->
+
+
+    <!-- ======================================================
+         PAGE: ÓRDENES DE PRODUCCIÓN
+    ====================================================== -->
+    <div class="page" id="page-ordenes">
+
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="op-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)"  id="op-stat-completadas">0</div><div class="stat-lbl">Completadas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)"  id="op-stat-proceso">0</div><div class="stat-lbl">En proceso</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)"    id="op-stat-pausadas">0</div><div class="stat-lbl">Pausadas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--text2)"  id="op-stat-pendientes">0</div><div class="stat-lbl">Pendientes</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar orden / producto…" oninput="filterTable('tbody-ordenes', this.value)">
+          </div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-ordenes', this.value, 6)">
+            <option value="">Estado: todos</option>
+            <option>Pendiente</option><option>En proceso</option><option>Pausada</option><option>Completada</option>
+          </select>
+          <select class="select-filter" onchange="filterTableSelect('tbody-ordenes', this.value, 2)">
+            <option value="">Línea: todas</option>
+            <option>L1</option><option>L2</option><option>L3</option><option>L4</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openNewOrden()" style="margin-left:auto;background:var(--blue)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Nueva orden
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Producto</th><th>Línea</th><th>Cantidad</th><th>Producido</th><th>Progreso</th><th>Estado</th><th>Prioridad</th><th>Inicio</th><th>Operario</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-ordenes"></tbody>
+        </table>
+      </div>
+
+    </div>
+    <!-- END PAGE ÓRDENES -->
+
+
+    <!-- ======================================================
+         PAGE: MÁQUINAS
+    ====================================================== -->
+    <div class="page" id="page-maquinas">
+
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="maq-stat-total">0</div><div class="stat-lbl">Total máquinas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)"  id="maq-stat-operativas">0</div><div class="stat-lbl">Operativas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)"  id="maq-stat-revision">0</div><div class="stat-lbl">En revisión</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)"    id="maq-stat-mnt">0</div><div class="stat-lbl">Mantenimiento</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar máquina…" oninput="filterTable('tbody-maquinas', this.value)">
+          </div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-maquinas', this.value, 3)">
+            <option value="">Estado: todos</option>
+            <option>Operativa</option><option>En revisión</option><option>Mantenimiento</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openNewMaquina()" style="margin-left:auto;background:var(--blue)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Nueva máquina
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>Línea</th><th>Estado</th><th>Próx. mantenimiento</th><th>Turno</th><th>Operario</th><th>Observaciones</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-maquinas"></tbody>
+        </table>
+      </div>
+
+    </div>
+    <!-- END PAGE MÁQUINAS -->
+
+
+    <!-- ======================================================
+         PAGE: CONTROL DE CALIDAD
+    ====================================================== -->
+    <div class="page" id="page-calidad">
+
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="cal-stat-inspec">0</div><div class="stat-lbl">Inspecciones</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)"  id="cal-stat-aprobados">0</div><div class="stat-lbl">Aprobados</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)"    id="cal-stat-rechazados">0</div><div class="stat-lbl">Rechazados</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)"   id="cal-stat-tasa">—</div><div class="stat-lbl">Tasa calidad</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar lote / producto…" oninput="filterTable('tbody-calidad', this.value)">
+          </div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-calidad', this.value, 9)">
+            <option value="">Resultado: todos</option>
+            <option>Aprobado</option><option>Rechazado</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openNewCalidad()" style="margin-left:auto;background:var(--blue)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Nueva inspección
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>OP</th><th>Producto</th><th>Lote</th><th>Aprobados</th><th>Rechazados</th><th>Tipo defecto</th><th>Fecha</th><th>Inspector</th><th>Resultado</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-calidad"></tbody>
+        </table>
+      </div>
+
+    </div>
+    <!-- END PAGE CALIDAD -->
+
+
+    <!-- ======================================================
+         PAGE: MANTENIMIENTO
+    ====================================================== -->
+    <div class="page" id="page-mantenimiento">
+
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="mnt-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)"  id="mnt-stat-pendiente">0</div><div class="stat-lbl">Pendientes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)"   id="mnt-stat-curso">0</div><div class="stat-lbl">En curso</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--purple)" id="mnt-stat-programado">0</div><div class="stat-lbl">Programados</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)"  id="mnt-stat-completado">0</div><div class="stat-lbl">Completados</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar mantenimiento…" oninput="filterTable('tbody-mnt', this.value)">
+          </div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-mnt', this.value, 2)">
+            <option value="">Tipo: todos</option>
+            <option>Preventivo</option><option>Correctivo</option><option>Predictivo</option>
+          </select>
+          <select class="select-filter" onchange="filterTableSelect('tbody-mnt', this.value, 6)">
+            <option value="">Estado: todos</option>
+            <option>Pendiente</option><option>En curso</option><option>Programado</option><option>Completado</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openNewMnt()" style="margin-left:auto;background:var(--blue)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Nuevo mantenimiento
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Máquina</th><th>Tipo</th><th>Descripción</th><th>Fecha</th><th>Técnico</th><th>Estado</th><th>Duración</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-mnt"></tbody>
+        </table>
+      </div>
+
+    </div>
+    <!-- END PAGE MANTENIMIENTO -->
+
+
+    <!-- ======================================================
+         PAGE: REPORTES
+    ====================================================== -->
+    <div class="page" id="page-reportes">
+
+      <div class="stat-row" style="margin-bottom:24px">
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)"  id="rep-stat-producido">—</div><div class="stat-lbl">Total producido</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="rep-stat-eficiencia">—</div><div class="stat-lbl">Eficiencia</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--teal)"  id="rep-stat-calidad">—</div><div class="stat-lbl">Tasa calidad</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)" id="rep-stat-maquinas">—</div><div class="stat-lbl">Máquinas OK</div></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:24px">
+        <div class="card">
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--blue)"></div>Producción por Línea</div></div>
+          <table>
+            <thead><tr><th>Línea</th><th>Órdenes</th><th>Meta</th><th>Producido</th><th>Eficiencia</th></tr></thead>
+            <tbody id="rep-lineas-table"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--green)"></div>Top Productos</div></div>
+          <table>
+            <thead><tr><th>Producto</th><th>Unidades</th></tr></thead>
+            <tbody id="rep-prod-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+    <!-- END PAGE REPORTES -->
+
+
+    <!-- ======================================================
+         PAGE: CONFIGURACIÓN
+    ====================================================== -->
+    <div class="page" id="page-config">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:16px"><div class="section-dot" style="background:var(--blue)"></div>Operarios (<span id="cfg-operarios-count">0</span>)</div>
+          <div id="cfg-operarios-list"></div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <input class="form-input" id="cfg-new-operario" placeholder="Nuevo operario…" style="flex:1;padding:7px 10px;font-size:12px">
+            <button class="btn btn-primary btn-sm" onclick="addOperario()" style="background:var(--blue)">Agregar</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:16px"><div class="section-dot" style="background:var(--amber)"></div>Líneas de producción (<span id="cfg-lineas-count">0</span>)</div>
+          <div id="cfg-lineas-list"></div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <input class="form-input" id="cfg-new-linea" placeholder="Nueva línea (ej: L5)…" style="flex:1;padding:7px 10px;font-size:12px">
+            <button class="btn btn-primary btn-sm" onclick="addLinea()" style="background:var(--blue)">Agregar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- END PAGE CONFIG -->
+
+
+  </div><!-- end .content -->
+</div><!-- end .main -->
+</div><!-- end #app-wrapper -->
+
+
+<!-- ============================================================
+     MODALES
+============================================================ -->
+
+<!-- Modal: Orden -->
+<div class="modal-overlay" id="modal-orden">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-orden-title">Nueva Orden de Producción</span>
+      <div class="modal-close" onclick="closeModal('modal-orden')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Producto</label><input class="form-input" id="op-producto" placeholder="Nombre del producto…"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Cantidad objetivo</label><input class="form-input" id="op-cantidad" type="number" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Producido</label><input class="form-input" id="op-producido" type="number" placeholder="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Línea</label><select class="form-select" id="op-linea"></select></div>
+        <div class="form-group"><label class="form-label">Prioridad</label><select class="form-select" id="op-prioridad"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="op-estado"></select></div>
+        <div class="form-group"><label class="form-label">Operario</label><select class="form-select" id="op-operario"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fecha inicio</label><input class="form-input" id="op-inicio" type="date"></div>
+        <div class="form-group"><label class="form-label">Fecha fin estimada</label><input class="form-input" id="op-fin" type="date"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-orden')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveOrden()" style="background:var(--blue)">Guardar orden</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Máquina -->
+<div class="modal-overlay" id="modal-maquina">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-maq-title">Nueva Máquina</span>
+      <div class="modal-close" onclick="closeModal('modal-maquina')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Nombre de la máquina</label><input class="form-input" id="maq-nombre" placeholder="Ej: Prensa Hidráulica A…"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Línea</label><select class="form-select" id="maq-linea"></select></div>
+        <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="maq-estado"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Turno</label><select class="form-select" id="maq-turno"></select></div>
+        <div class="form-group"><label class="form-label">Operario asignado</label><select class="form-select" id="maq-op"></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Próximo mantenimiento</label><input class="form-input" id="maq-mantenimiento" type="date"></div>
+      <div class="form-group"><label class="form-label">Observaciones</label><textarea class="form-input" id="maq-obs" placeholder="Notas adicionales…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-maquina')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveMaquina()" style="background:var(--blue)">Guardar máquina</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Calidad -->
+<div class="modal-overlay" id="modal-calidad">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-cal-title">Nueva Inspección de Calidad</span>
+      <div class="modal-close" onclick="closeModal('modal-calidad')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Orden de producción (OP)</label><input class="form-input" id="cal-op" placeholder="OP-0001…"></div>
+        <div class="form-group"><label class="form-label">Lote</label><input class="form-input" id="cal-lote" placeholder="LOT-XXXXXX"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Producto</label><input class="form-input" id="cal-producto" placeholder="Nombre del producto…"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Aprobados</label><input class="form-input" id="cal-aprobados" type="number" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Rechazados</label><input class="form-input" id="cal-rechazados" type="number" placeholder="0"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Tipo de defecto</label><input class="form-input" id="cal-defecto" placeholder="Descripción del defecto…"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="cal-fecha" type="date"></div>
+        <div class="form-group"><label class="form-label">Inspector</label><select class="form-select" id="cal-inspector"></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Resultado</label><select class="form-select" id="cal-resultado"></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-calidad')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveCalidad()" style="background:var(--blue)">Guardar inspección</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Mantenimiento -->
+<div class="modal-overlay" id="modal-mantenimiento">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-mnt-title">Nuevo Mantenimiento</span>
+      <div class="modal-close" onclick="closeModal('modal-mantenimiento')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Máquina</label><select class="form-select" id="mnt-maquina"></select></div>
+        <div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="mnt-tipo"></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Descripción</label><textarea class="form-input" id="mnt-descripcion" placeholder="Trabajo a realizar…"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="mnt-fecha" type="date"></div>
+        <div class="form-group"><label class="form-label">Duración estimada</label><input class="form-input" id="mnt-duracion" placeholder="Ej: 4h"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Técnico</label><select class="form-select" id="mnt-tecnico"></select></div>
+        <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="mnt-estado"></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-mantenimiento')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveMnt()" style="background:var(--blue)">Guardar mantenimiento</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Detalle -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-detail-title">Detalle</span>
+      <div class="modal-close" onclick="closeModal('modal-detail')">×</div>
+    </div>
+    <div class="modal-body" id="detail-content"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-detail')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Confirmar -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="width:380px">
+    <div class="modal-header">
+      <span class="modal-title">Confirmar acción</span>
+      <div class="modal-close" onclick="closeModal('modal-confirm')">×</div>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-msg" style="font-size:13px;color:var(--text2);line-height:1.6"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-confirm')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="confirm-ok-btn" style="background:var(--red)">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+
+<!-- ============================================================
+     SCRIPTS
+============================================================ -->
+<script src="js/data.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/modules/navigation.js"></script>
+<script src="js/modules/modals.js"></script>
+<script src="js/modules/crud.js"></script>
+<script src="js/render/dashboard.js"></script>
+<script src="js/render/ordenes.js"></script>
+<script src="js/render/maquinas.js"></script>
+<script src="js/render/pages.js"></script>
+<script src="js/app.js"></script>
+
+
+  <!-- GEA NAV: topbar unificada -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.GEA_NAV) GEA_NAV.init({ module: 'produccion', label: 'Producción' });
+      if (window.GEA_AUTH) GEA_AUTH.updateUI();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+/* ================================================================
+   GEA SERVICES — DESIGN TOKENS UNIFICADOS
+   shared/tokens.css  |  v3.0
+
+   INSTRUCCIONES:
+   Importar en el <head> de cada módulo:
+     <link rel="stylesheet" href="../shared/tokens.css">
+   (desde la raíz del proyecto usar: href="shared/tokens.css")
+
+   Este archivo es la ÚNICA fuente de verdad para colores,
+   tipografía, espaciado y breakpoints del sistema.
+   ================================================================ */
+
+:root {
+
+  /* ── Paleta base (Fondos) ─────────────────────────────────── */
+  --clr-bg-base:       #0d0f14;   /* Fondo principal de la app */
+  --clr-bg-surface:    #13161d;   /* Superficies (sidebar, cards) */
+  --clr-bg-elevated:   #1a1e28;   /* Elementos elevados (modales) */
+  --clr-bg-hover:      rgba(33, 38, 51, 0.50);
+  --clr-bg-card:       #181c26;
+  --clr-bg-input:      #1c2030;
+
+  /* ── Alias cortos (compatibilidad con módulos A2) ─────────── */
+  --bg:   var(--clr-bg-base);
+  --bg2:  var(--clr-bg-surface);
+  --bg3:  var(--clr-bg-elevated);
+  --bg4:  #222730;
+  --bg1:  var(--clr-bg-base);   /* alias crm-app */
+
+  /* ── Acento principal ─────────────────────────────────────── */
+  --clr-accent:        #e63946;   /* Rojo GEA */
+  --clr-accent-soft:   rgba(230, 57, 70, 0.13);
+  --clr-accent-hover:  #ff4d5a;
+
+  /* Alias para módulos que usan --accent (crm, ventas) */
+  --accent:            var(--clr-accent);
+  --accent-hover:      var(--clr-accent-hover);
+  --accent-soft:       var(--clr-accent-soft);
+
+  /* ── Colores semánticos ───────────────────────────────────── */
+  --clr-blue:          #4361ee;
+  --clr-green:         #2ec4b6;
+  --clr-orange:        #ff9f1c;
+  --clr-purple:        #7b2d8b;
+  --clr-teal:          #0cbaba;
+  --clr-cyan:          #22d3ee;
+  --clr-red:           #e84040;
+  --clr-amber:         #f5a623;
+  --clr-indigo:        #6366f1;
+
+  /* Alias cortos (compatibilidad) */
+  --blue:     var(--clr-blue);
+  --green:    var(--clr-green);
+  --orange:   var(--clr-orange);
+  --purple:   var(--clr-purple);
+  --teal:     var(--clr-teal);
+  --cyan:     var(--clr-cyan);
+  --red:      var(--clr-red);
+  --amber:    var(--clr-amber);
+  --red2:     #ff6b6b;
+  --redbg:    rgba(232, 64, 64, 0.08);
+  --greenbg:  rgba(46, 196, 182, 0.08);
+  --amberbg:  rgba(245, 166, 35, 0.08);
+  --bluebg:   rgba(67, 97, 238, 0.10);
+  --purplebg: rgba(123, 45, 139, 0.10);
+  --tealg:    rgba(12, 186, 186, 0.08);
+
+  /* Colores para badges de prioridad (helpdesk) */
+  --critical: #ff4d4d;
+  --high:     #ff944d;
+  --medium:   var(--clr-blue);
+  --low:      #4dff88;
+
+  /* ── Tipografía ───────────────────────────────────────────── */
+  --clr-text-primary:    #f0f2f8;
+  --clr-text-secondary:  #8b92a9;
+  --clr-text-muted:      #545c73;
+
+  /* Alias cortos */
+  --text:    var(--clr-text-primary);
+  --text2:   var(--clr-text-secondary);
+  --text3:   var(--clr-text-muted);
+  --text-muted: var(--clr-text-muted);   /* alias ia-app */
+
+  /* ── Bordes ───────────────────────────────────────────────── */
+  --clr-border:          rgba(255, 255, 255, 0.06);
+  --clr-border-soft:     rgba(255, 255, 255, 0.03);
+  --clr-border-medium:   #2a2f3a;
+
+  /* Alias */
+  --border:   var(--clr-border-medium);
+  --border2:  #363d4a;
+
+  /* Alias helpdesk/ia */
+  --bg-help:        var(--clr-bg-base);
+  --bg-card:        var(--clr-bg-surface);
+  --border-help:    var(--clr-border);
+  --ia-bg:          var(--clr-bg-base);
+  --ia-card:        var(--clr-bg-surface);
+  --ia-accent:      var(--clr-indigo);
+  --ia-accent-glow: rgba(99, 102, 241, 0.25);
+  --ia-border:      var(--clr-border);
+  --bg-inbox:       var(--clr-bg-surface);
+
+  /* ── Layout ───────────────────────────────────────────────── */
+  --sidebar-w:           240px;
+  --sidebar-collapsed:   68px;
+  --header-h:            56px;
+  --sidebar:             var(--sidebar-w);   /* alias módulos A2 */
+
+  /* ── Espaciado ────────────────────────────────────────────── */
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  32px;
+  --space-2xl: 48px;
+
+  /* ── Radios ───────────────────────────────────────────────── */
+  --radius-xs:  4px;
+  --radius-sm:  8px;
+  --radius-md:  12px;
+  --radius-lg:  18px;
+  --radius-xl:  24px;
+  --radius:     var(--radius-sm);   /* alias módulos A2 */
+
+  /* ── Sombras ──────────────────────────────────────────────── */
+  --shadow-card:  0 4px 24px rgba(0, 0, 0, 0.25);
+  --shadow-glow:  0 0 24px rgba(230, 57, 70, 0.13);
+  --shadow-sm:    0 2px 8px  rgba(0, 0, 0, 0.20);
+  --shadow:       var(--shadow-card);   /* alias ventas-app */
+
+  /* ── Transiciones ─────────────────────────────────────────── */
+  --transition:       0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow:  0.36s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ── Fuentes ──────────────────────────────────────────────── */
+  --font:       'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-main:  var(--font);   /* alias ventas-app */
+  --mono:       'JetBrains Mono', 'DM Mono', 'Fira Code', monospace;
+
+  /* ── Íconos de estado para módulos ───────────────────────── */
+  --icon-active:   var(--clr-green);
+  --icon-warning:  var(--clr-orange);
+  --icon-error:    var(--clr-red);
+  --icon-info:     var(--clr-blue);
+}
+
+/* ================================================================
+   RESET GLOBAL — común a todos los módulos
+   Se aplica solo si no hay un reset previo (baja especificidad)
+   ================================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 15px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--clr-bg-base);
+  color: var(--clr-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; font-family: var(--font); border: none; background: none; }
+input, select, textarea { font-family: var(--font); }
+ul, ol { list-style: none; }
+img { display: block; max-width: 100%; }
+
+/* ── Scrollbar personalizado ─────────────────────────────────── */
+::-webkit-scrollbar          { width: 5px; height: 5px; }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: var(--clr-border-medium); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--clr-text-muted); }
+
+/* ================================================================
+   UTILIDADES GLOBALES
+   ================================================================ */
+
+/* Badges de estado */
+.badge-active  { background: rgba(46,196,182,.15); color: var(--clr-green);  border-radius: 99px; padding: 2px 10px; font-size: 11px; font-weight: 600; }
+.badge-dev     { background: rgba(255,159,28,.15); color: var(--clr-orange); border-radius: 99px; padding: 2px 10px; font-size: 11px; font-weight: 600; }
+.badge-error   { background: rgba(232,64,64,.15);  color: var(--clr-red);    border-radius: 99px; padding: 2px 10px; font-size: 11px; font-weight: 600; }
+
+/* Toast global */
+.gea-toast-container {
+  position: fixed; bottom: 24px; right: 24px;
+  display: flex; flex-direction: column; gap: 8px;
+  z-index: 9999; pointer-events: none;
+}
+.gea-toast {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 18px; border-radius: var(--radius-md);
+  background: var(--clr-bg-elevated); border: 1px solid var(--clr-border-medium);
+  color: var(--clr-text-primary); font-size: 13px; font-weight: 500;
+  box-shadow: var(--shadow-card);
+  animation: geaToastIn .22s ease both;
+  pointer-events: all;
+}
+.gea-toast.success { border-left: 3px solid var(--clr-green); }
+.gea-toast.error   { border-left: 3px solid var(--clr-red); }
+.gea-toast.info    { border-left: 3px solid var(--clr-blue); }
+.gea-toast.warning { border-left: 3px solid var(--clr-orange); }
+
+@keyframes geaToastIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* GEA Topbar (inyectado por nav.js en cada módulo) */
+.gea-topbar {
+  position: sticky; top: 0; z-index: 200;
+  height: var(--header-h);
+  background: var(--clr-bg-surface);
+  border-bottom: 1px solid var(--clr-border);
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 20px;
+  box-shadow: 0 1px 0 var(--clr-border-soft);
+}
+.gea-topbar-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 800; font-size: 13px; color: var(--clr-text-primary);
+  text-decoration: none;
+}
+.gea-topbar-logo-badge {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: var(--clr-accent); color: white;
+  font-size: 10px; font-weight: 900;
+  display: grid; place-items: center;
+}
+.gea-topbar-sep { width: 1px; height: 20px; background: var(--clr-border-medium); }
+.gea-topbar-module { font-size: 13px; font-weight: 600; color: var(--clr-text-secondary); }
+.gea-topbar-spacer { flex: 1; }
+.gea-topbar-user {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px; color: var(--clr-text-secondary);
+  cursor: pointer;
+}
+.gea-topbar-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--clr-accent-soft);
+  border: 1.5px solid var(--clr-accent);
+  color: var(--clr-accent); font-size: 10px; font-weight: 800;
+  display: grid; place-items: center;
+}
+.gea-topbar-back {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; color: var(--clr-text-secondary);
+  padding: 5px 12px; border-radius: var(--radius-sm);
+  background: var(--clr-bg-hover); border: 1px solid var(--clr-border-medium);
+  transition: var(--transition); text-decoration: none;
+}
+.gea-topbar-back:hover {
+  color: var(--clr-text-primary);
+  background: var(--clr-bg-elevated);
+}

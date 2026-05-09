@@ -1,0 +1,65 @@
+<!-- ======================================================
+     PAGE: CARRITO DE COMPRAS
+====================================================== -->
+<div class="page" id="page-cart">
+
+  <div class="grid-2" style="gap: 20px;">
+    <!-- Columna Izquierda: Carrito -->
+    <div class="card" style="align-self: start;">
+      <div class="section-header">
+        <div class="section-title"><div class="section-dot"></div>Tu Carrito</div>
+        <span class="badge b-amber">Total items: <span id="cart-total">0</span></span>
+      </div>
+      
+      <div class="table-wrap" style="margin-top: 16px; border: none; box-shadow: none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Total</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="cart-table-body">
+            <!-- Items del carrito -->
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top: 24px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 16px;">
+        <button class="btn btn-ghost" onclick="showPage('ecommerce', document.querySelector('[onclick*=\'ecommerce\']'))">
+          ← Volver a la tienda
+        </button>
+        <button class="btn btn-primary" id="checkout-btn" onclick="window.cartCheckout()" disabled>
+          Procesar Compra
+        </button>
+      </div>
+    </div>
+
+    <!-- Columna Derecha: Historial de pedidos -->
+    <div class="card" style="align-self: start;">
+      <div class="section-header">
+        <div class="section-title"><div class="section-dot" style="background:var(--purple)"></div>Mis Pedidos Recientes</div>
+      </div>
+      
+      <div class="table-wrap" style="margin-top: 16px; border: none; box-shadow: none;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID Pedido</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+              <th>Productos</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body">
+            <!-- Historial renderizado aquí -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+<!-- END PAGE: CARRITO DE COMPRAS -->

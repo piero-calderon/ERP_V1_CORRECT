@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>GEA Services — Recursos Humanos</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/rrhh-extras.css">
+  <script>const s=sessionStorage.getItem('SESSION_USER')||localStorage.getItem('SESSION_USER');if(!s)window.location.replace('../login.html');</script>
+  <!-- ═══ GEA SHARED — NO EDITAR MANUALMENTE ═══
+       Tokens de diseño, auth y API client centralizados.
+       Para ajustes visuales: editar shared/tokens.css
+       Para cambiar auth: editar shared/auth.js
+       Para conectar backend: editar shared/api-client.js
+  ═══════════════════════════════════════════════════ -->
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <script src="../shared/auth.js"></script>
+  <script>
+    // Guard síncrono: redirige antes de que el DOM se pinte
+    (function() { GEA_AUTH.guard(); })();
+  </script>
+  <script src="../shared/api-client.js" defer></script>
+  <script src="../shared/nav.js" defer></script>
+</head>
+<body>
+<div id="app-wrapper" style="display:flex">
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-badge">
+      <div class="logo-icon" style="background:#6366f1">GEA</div>
+      <div><div class="logo-text">GEA Services</div><div class="logo-sub">SRLS · Recursos Humanos</div></div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" data-page="inicio" onclick="showPage('inicio',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1L1 7h2v7h4v-4h2v4h4V7h2L8 1z"/></svg>Inicio
+      </div>
+      <div class="nav-item" data-page="dashboard" onclick="showPage('dashboard',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>Dashboard
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Personal</div>
+      <div class="nav-item" data-page="empleados" onclick="showPage('empleados',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>Empleados
+      </div>
+      <div class="nav-item" data-page="contratos" onclick="showPage('contratos',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="1" width="12" height="14" rx="1.5"/><path d="M5 5h6M5 8h6M5 11h3"/></svg>Contratos
+      </div>
+      <div class="nav-item" data-page="organigrama" onclick="showPage('organigrama',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="1" width="4" height="3" rx="1"/><rect x="1" y="11" width="4" height="3" rx="1"/><rect x="11" y="11" width="4" height="3" rx="1"/><path d="M8 4v4M8 8H3v3M8 8h5v3"/></svg>Organigrama
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Operaciones</div>
+      <div class="nav-item" data-page="nomina" onclick="showPage('nomina',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v2l1 1"/><path d="M6 11h4"/></svg>Nómina / Planilla
+      </div>
+      <div class="nav-item" data-page="asistencia" onclick="showPage('asistencia',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="11" rx="1.5"/><path d="M1 7h14M5 1v4M11 1v4"/></svg>Asistencia
+      </div>
+      <div class="nav-item" data-page="vacaciones" onclick="showPage('vacaciones',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>Vacaciones
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Desarrollo</div>
+      <div class="nav-item" data-page="evaluaciones" onclick="showPage('evaluaciones',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12l3-4 3 2 3-5 3 3"/></svg>Evaluaciones
+      </div>
+      <div class="nav-item" data-page="reclutamiento" onclick="showPage('reclutamiento',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="5" r="3"/><path d="M1 14c0-3 2.7-5 6-5M11 10l1.5 1.5L15 9"/></svg>Reclutamiento
+      </div>
+      <div class="nav-item" data-page="capacitaciones" onclick="showPage('capacitaciones',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1L1 5l7 4 7-4-7-4z"/><path d="M1 8l7 4 7-4M1 11l7 4 7-4"/></svg>Capacitaciones
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Sistema</div>
+      <div class="nav-item" data-page="config" onclick="showPage('config',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg>Configuración
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar" id="user-avatar-initials">AG</div>
+      <div class="user-info"><div class="user-name" id="session-user-name">RRHH</div><div class="user-role" id="session-user-role">Recursos Humanos</div></div>
+    </div>
+    <div class="logout-btn" onclick="logoutUser()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 14H3C1.895 14 1 13.105 1 12V4C1 2.895 1.895 2 3 2H6M10 11L14 8M14 8L10 5M14 8H4"/></svg></div>
+  </div>
+</nav>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<div class="main">
+  <header class="topbar">
+    <div><span class="page-title" id="page-title">Inicio</span><span class="page-sub" id="page-sub">— Panel de acceso rápido</span></div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v9M4 7l4 4 4-4"/><path d="M2 13h12"/></svg>Exportar CSV</button>
+      <button class="btn btn-ghost btn-sm" onclick="downloadBackup()" style="border-color:#6366f1;color:#6366f1"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2"/><path d="M8 1v8M5 6l3 3 3-3"/></svg>Backup JSON</button>
+      <div class="notif-btn" onclick="toggleNotifPanel()"><div class="notif-dot" id="notif-dot"></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1a5 5 0 015 5v3l1.5 2H1.5L3 9V6a5 5 0 015-5z"/><path d="M6 13a2 2 0 004 0"/></svg></div>
+      <button class="btn btn-primary btn-sm" onclick="openNewModal()" style="background:#6366f1"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>Nuevo</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ═══ INICIO ═══ -->
+    <div class="page active" id="page-inicio">
+      <div class="welcome-banner" style="border-left-color:#6366f1">
+        <div>
+          <div class="welcome-label" style="color:#6366f1">Recursos Humanos</div>
+          <div class="welcome-name">Bienvenido, <span id="inicio-user-name">Gestor</span></div>
+          <div class="welcome-date" id="inicio-date"></div>
+        </div>
+        <div class="welcome-status" style="border-color:rgba(99,102,241,.2);color:#6366f1;background:rgba(99,102,241,.06)">
+          <div class="status-dot" style="background:#6366f1"></div>Sistema Activo
+        </div>
+      </div>
+
+      <div class="home-section-label">Resumen de personal</div>
+      <div class="home-admin-grid" style="margin-bottom:28px">
+        <div class="home-admin-card" style="border-top-color:#6366f1"><div class="home-admin-title">Empleados activos</div><div class="home-admin-value" id="inicio-stat-emp">—</div><div class="home-admin-sub">en plantilla</div></div>
+        <div class="home-admin-card" style="border-top-color:var(--green)"><div class="home-admin-title">Masa salarial</div><div class="home-admin-value" style="font-size:18px" id="inicio-stat-masa">—</div><div class="home-admin-sub">mensual bruta</div></div>
+        <div class="home-admin-card" style="border-top-color:var(--amber)"><div class="home-admin-title">Permisos pendientes</div><div class="home-admin-value" id="inicio-stat-perms">—</div><div class="home-admin-sub">por aprobar</div></div>
+        <div class="home-admin-card" style="border-top-color:var(--red)"><div class="home-admin-title">Alertas activas</div><div class="home-admin-value" id="inicio-stat-alertas">—</div><div class="home-admin-sub">contratos y nóminas</div></div>
+      </div>
+
+      <div class="home-section-label">Acceso rápido</div>
+      <div class="home-modules-grid">
+        <div class="home-module-card" onclick="showPage('empleados',document.querySelector('[data-page=empleados]'))">
+          <div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#6366f122"/><circle cx="18" cy="13" r="5" stroke="#6366f1" stroke-width="1.5" fill="none"/><path d="M8 28c0-5.5 4.5-10 10-10s10 4.5 10 10" stroke="#6366f1" stroke-width="1.5" fill="none"/></svg></div>
+          <div class="home-module-title">Empleados</div>
+          <div class="home-module-desc">Fichas con EPP, zona, turno y capacitaciones</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('asistencia',document.querySelector('[data-page=asistencia]'))">
+          <div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#2ecc8a22"/><path d="M11 18l4 4 10-10" stroke="#2ecc8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="home-module-title">Asistencia interactiva</div>
+          <div class="home-module-desc">Marca presente/tarde/falta con un click</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('organigrama',document.querySelector('[data-page=organigrama]'))">
+          <div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#9b7dff22"/><rect x="14" y="6" width="8" height="6" rx="1.5" stroke="#9b7dff" stroke-width="1.5" fill="none"/><rect x="6" y="22" width="8" height="6" rx="1.5" stroke="#9b7dff" stroke-width="1.5" fill="none"/><rect x="22" y="22" width="8" height="6" rx="1.5" stroke="#9b7dff" stroke-width="1.5" fill="none"/><path d="M18 12v4M10 22v-2h16v2" stroke="#9b7dff" stroke-width="1.5"/></svg></div>
+          <div class="home-module-title">Organigrama</div>
+          <div class="home-module-desc">Estructura jerárquica con líneas conectoras</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('nomina',document.querySelector('[data-page=nomina]'))">
+          <div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#f5a62322"/><circle cx="18" cy="18" r="8" stroke="#f5a623" stroke-width="1.5" fill="none"/><path d="M15 18h6M18 15v6" stroke="#f5a623" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="home-module-title">Nómina</div>
+          <div class="home-module-desc">Planilla con plus noche y horas extra en €</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page" id="page-dashboard">
+      <div class="grid-4" id="kpi-grid"></div>
+      <div class="grid-2" style="margin-bottom:24px">
+        <div>
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:#6366f1"></div>Personal del almacén</div><button class="btn btn-ghost btn-sm" onclick="showPage('empleados',document.querySelector('[data-page=empleados]'))">Ver todos</button></div>
+          <div class="card" id="dash-emp-list" style="display:flex;flex-direction:column;gap:4px"></div>
+        </div>
+        <div>
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--green)"></div>Personal por zona</div></div>
+          <div class="card" id="dash-zonas"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ EMPLEADOS ═══ -->
+    <div class="page" id="page-empleados">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="emp-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="emp-stat-activos">0</div><div class="stat-lbl">Activos</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)" id="emp-stat-indef">0</div><div class="stat-lbl">Indefinidos</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)" id="emp-stat-temp">0</div><div class="stat-lbl">Temporales</div></div>
+      </div>
+
+      <div class="table-toolbar" style="margin-bottom:14px">
+        <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar empleado, cargo, zona…" oninput="filterEmpleados()"></div>
+        <div class="filter-wrap">
+          <select class="select-filter" id="emp-cargo-filter" onchange="filterEmpleados()">
+            <option value="">Todos los cargos</option>
+            <option value="Almacenero Auxiliar de Almacén" selected>Almacenero Auxiliar de Almacén</option>
+            <option value="Supervisor de Zona">Supervisor de Zona</option>
+            <option value="Jefe de Turno">Jefe de Turno</option>
+            <option value="Técnico de Mantenimiento">Técnico de Mantenimiento</option>
+            <option value="Administrativo">Administrativo</option>
+            <option value="Jefe de RRHH">Jefe de RRHH</option>
+            <option value="Director de Operaciones">Director de Operaciones</option>
+            <option value="Director General">Director General</option>
+          </select>
+        </div>
+        <div class="view-toggle">
+          <button class="active" data-view="cards" onclick="toggleEmpView('cards')">📇 Tarjetas</button>
+          <button data-view="table" onclick="toggleEmpView('table')">📋 Tabla</button>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openNewEmp()" style="background:#6366f1"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nuevo empleado</button>
+      </div>
+
+      <div id="emp-cards-wrap"><div id="emp-cards"></div></div>
+
+      <div id="emp-table-wrap" class="table-wrap" style="display:none">
+        <table>
+          <thead><tr><th>ID</th><th>Empleado</th><th>Cargo</th><th>Depto</th><th>Zona</th><th>Turno</th><th>Contrato</th><th>Estado</th><th>Salario</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-emp"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ CONTRATOS ═══ -->
+    <div class="page" id="page-contratos">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="con-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="con-stat-vigentes">0</div><div class="stat-lbl">Vigentes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)" id="con-stat-vencidos">0</div><div class="stat-lbl">Vencidos</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)" id="con-stat-indef">0</div><div class="stat-lbl">Indefinidos</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar contrato…" oninput="filterTable('tbody-con',this.value)"></div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-con',this.value,7)"><option value="">Estado: todos</option><option>Vigente</option><option>Vencido</option></select>
+          <select class="select-filter" onchange="filterTableSelect('tbody-con',this.value,2)"><option value="">Tipo: todos</option><option>Indefinido</option><option>Tiempo determinado</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewCon()" style="margin-left:auto;background:#6366f1"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nuevo contrato</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Empleado</th><th>Tipo</th><th>Inicio</th><th>Fin</th><th>Salario</th><th>Jornada</th><th>Estado</th><th>Renov.</th><th>Acciones</th></tr></thead><tbody id="tbody-con"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ═══ NÓMINA ═══ -->
+    <div class="page" id="page-nomina">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="nom-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="nom-stat-pagadas">0</div><div class="stat-lbl">Pagadas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)" id="nom-stat-pendiente">0</div><div class="stat-lbl">Pendientes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green);font-size:13px" id="nom-stat-monto">—</div><div class="stat-lbl">Total nómina</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar nómina, empleado, período…" oninput="filterTable('tbody-nom',this.value)"></div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-nom',this.value,8)"><option value="">Estado: todos</option><option>Pagada</option><option>Pendiente</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewNom()" style="margin-left:auto;background:#6366f1"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nueva nómina</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Período</th><th>Empleado</th><th>Salario</th><th>H.Ext</th><th>Plus N.</th><th>Desc.</th><th>Neto</th><th>Estado</th><th>Pago</th><th>Acciones</th></tr></thead><tbody id="tbody-nom"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ═══ ASISTENCIA INTERACTIVA ═══ -->
+    <div class="page" id="page-asistencia">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="asi-stat-presentes">0</div><div class="stat-lbl">✓ Presentes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)" id="asi-stat-tardanzas">0</div><div class="stat-lbl">⏱ Tardanzas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)" id="asi-stat-ausentes">0</div><div class="stat-lbl">✗ Ausentes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--text3)" id="asi-stat-sinmarcar">0</div><div class="stat-lbl">Sin marcar</div></div>
+      </div>
+
+      <!-- Tabs Hoy / Histórico -->
+      <div class="asi-tabs">
+        <button class="active" onclick="showAsiTab('hoy',this)">📅 Hoy · <span id="asi-stat-fecha"></span></button>
+        <button onclick="showAsiTab('historico',this)">📋 Histórico</button>
+      </div>
+
+      <!-- Tab HOY: Marcaje interactivo -->
+      <div id="asi-tab-hoy">
+        <div class="table-toolbar" style="margin-bottom:16px">
+          <div style="font-size:11px;color:var(--text3)">💡 Tip: haz click en un botón para marcar. Las salidas se registran con la hora actual.</div>
+          <select class="select-filter" id="asi-turno-filter" onchange="renderAsistenciaInteractiva()" style="margin-left:auto">
+            <option value="todos">Todos los turnos</option>
+            <option value="M">☀ Solo Mañana</option>
+            <option value="T">🌤 Solo Tarde</option>
+            <option value="N">🌙 Solo Noche</option>
+          </select>
+        </div>
+        <div id="asi-grid"></div>
+      </div>
+
+      <!-- Tab HISTÓRICO -->
+      <div id="asi-tab-historico" style="display:none">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar empleado / fecha…" oninput="filterTable('tbody-asi',this.value)"></div>
+            <select class="select-filter" onchange="filterTableSelect('tbody-asi',this.value,6)"><option value="">Estado: todos</option><option>Presente</option><option>Tardanza</option><option>Ausente</option><option>Justificado</option></select>
+          </div>
+          <table><thead><tr><th>ID</th><th>Empleado</th><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Horas</th><th>Estado</th><th>Obs</th></tr></thead><tbody id="tbody-asi"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ VACACIONES ═══ -->
+    <div class="page" id="page-vacaciones">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="vac-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="vac-stat-aprobadas">0</div><div class="stat-lbl">Aprobadas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)" id="vac-stat-pendiente">0</div><div class="stat-lbl">Pendientes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)" id="vac-stat-rechazadas">0</div><div class="stat-lbl">Rechazadas</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar empleado, tipo…" oninput="filterTable('tbody-vac',this.value)"></div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-vac',this.value,6)"><option value="">Estado: todos</option><option>Pendiente</option><option>Aprobada</option><option>Rechazada</option></select>
+          <select class="select-filter" onchange="filterTableSelect('tbody-vac',this.value,2)"><option value="">Tipo: todos</option><option>Vacaciones</option><option>Permiso médico</option><option>Permiso personal</option><option>Baja médica</option><option>Maternidad/Paternidad</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewVac()" style="margin-left:auto;background:#6366f1"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nueva solicitud</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Empleado</th><th>Tipo</th><th>Inicio</th><th>Fin</th><th>Días</th><th>Estado</th><th>Aprobado por</th><th>Acciones</th></tr></thead><tbody id="tbody-vac"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ═══ EVALUACIONES ═══ -->
+    <div class="page" id="page-evaluaciones">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="eva-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)" id="eva-stat-media">—</div><div class="stat-lbl">Media general</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="eva-stat-excel">0</div><div class="stat-lbl">Excelente</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)" id="eva-stat-regular">0</div><div class="stat-lbl">Regular/Defic.</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar empleado…" oninput="filterTable('tbody-eva',this.value)"></div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-eva',this.value,8)"><option value="">Nivel: todos</option><option>Excelente</option><option>Bueno</option><option>Regular</option><option>Deficiente</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewEva()" style="margin-left:auto;background:#6366f1"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nueva evaluación</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Empleado</th><th>Período</th><th>Punt.</th><th>Rend.</th><th>Equipo</th><th>Cumpl.</th><th>Total</th><th>Nivel</th><th>Evaluador</th><th>Acciones</th></tr></thead><tbody id="tbody-eva"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ═══ RECLUTAMIENTO ═══ -->
+    <div class="page" id="page-reclutamiento">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="pos-stat-total">0</div><div class="stat-lbl">Postulantes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)" id="pos-stat-pendiente">0</div><div class="stat-lbl">Pendientes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)" id="pos-stat-entrev">0</div><div class="stat-lbl">Entrevistados</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="pos-stat-selec">0</div><div class="stat-lbl">Seleccionados</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar postulante…" oninput="filterTable('tbody-pos',this.value)"></div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-pos',this.value,5)"><option value="">Estado: todos</option><option>Pendiente</option><option>Entrevistado</option><option>Seleccionado</option><option>Descartado</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewPos()" style="margin-left:auto;background:#6366f1"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nuevo postulante</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Nombre</th><th>Cargo</th><th>Zona</th><th>Fecha</th><th>Estado</th><th>Nota</th><th>CV</th><th>Acciones</th></tr></thead><tbody id="tbody-pos"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ═══ CAPACITACIONES ═══ -->
+    <div class="page" id="page-capacitaciones">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="cap-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)" id="cap-stat-oblig">0</div><div class="stat-lbl">Obligatorias</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="cap-stat-comp">0</div><div class="stat-lbl">Completadas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)" id="cap-stat-prog">0</div><div class="stat-lbl">Programadas</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar capacitación…" oninput="filterTable('tbody-cap',this.value)"></div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-cap',this.value,2)"><option value="">Tipo: todos</option><option>Obligatoria</option><option>Voluntaria</option></select>
+          <select class="select-filter" onchange="filterTableSelect('tbody-cap',this.value,7)"><option value="">Estado: todos</option><option>Programada</option><option>Completada</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewCap()" style="margin-left:auto;background:#6366f1"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nueva</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Nombre</th><th>Tipo</th><th>Duración</th><th>Fecha</th><th>Instructor</th><th>Empleados</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbody-cap"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ═══ ORGANIGRAMA INTERACTIVO ═══ -->
+    <div class="page" id="page-organigrama">
+      <div class="org-stats-row">
+        <div><div class="org-stat-num" id="org-stat-total">0</div><div class="org-stat-lbl">Empleados activos</div></div>
+        <div><div class="org-stat-num" id="org-stat-jefes">0</div><div class="org-stat-lbl">Con subordinados</div></div>
+        <div><div class="org-stat-num" id="org-stat-niveles">0</div><div class="org-stat-lbl">Niveles jerárquicos</div></div>
+      </div>
+      <div class="org-help">
+        💡 <b>Click en cualquier nodo</b> para ver la ficha · <b>Click en el botón <span style="background:#6366f1;color:#fff;padding:1px 6px;border-radius:50%;font-weight:700">+</span></b> al lado del nombre para agregar un subordinado directamente bajo esa persona
+      </div>
+      <div id="org-container"></div>
+    </div>
+
+    <!-- ═══ CONFIG ═══ -->
+    <div class="page" id="page-config">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:16px"><div class="section-dot" style="background:#6366f1"></div>Zonas del almacén (<span id="cfg-zonas-count">0</span>)</div>
+          <div id="cfg-zonas-list"></div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <input class="form-input" id="cfg-new-zona" placeholder="Ej: Zona F — Carga y descarga…" style="flex:1;padding:7px 10px;font-size:12px">
+            <button class="btn btn-primary btn-sm" onclick="addZona()" style="background:#6366f1">+ Agregar</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:16px"><div class="section-dot" style="background:var(--amber)"></div>Lista de EPP (<span id="cfg-epp-count">0</span>)</div>
+          <div id="cfg-epp-list"></div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <input class="form-input" id="cfg-new-epp" placeholder="Ej: Casco anti-impacto…" style="flex:1;padding:7px 10px;font-size:12px">
+            <button class="btn btn-primary btn-sm" onclick="addEpp()" style="background:var(--amber);color:#000">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="section-title" style="margin-bottom:16px"><div class="section-dot" style="background:var(--blue)"></div>Información del módulo</div>
+        <div class="detail-row"><span class="detail-key">Módulo</span><span class="detail-val">Recursos Humanos</span></div>
+        <div class="detail-row"><span class="detail-key">Sector</span><span class="detail-val">Almacén de Limpieza Industrial</span></div>
+        <div class="detail-row"><span class="detail-key">Moneda</span><span class="detail-val">Euros (€)</span></div>
+        <div class="detail-row"><span class="detail-key">Turnos</span><span class="detail-val">Mañana / Tarde / Noche (3 turnos)</span></div>
+        <div class="detail-row"><span class="detail-key">Versión</span><span class="detail-val code">2.0.0 — Interactivo</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ═══════════ MODALES ═══════════ -->
+
+<!-- Empleado -->
+<div class="modal-overlay" id="modal-emp"><div class="modal" style="width:680px">
+  <div class="modal-header"><span class="modal-title" id="modal-emp-title">➕ Nuevo Empleado</span><div class="modal-close" onclick="closeModal('modal-emp')">×</div></div>
+  <div class="modal-body">
+
+    <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;border-bottom:1px solid var(--border);padding-bottom:4px">📋 Datos personales</div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Nombre completo *</label><input class="form-input" id="emp-nombre" placeholder="Nombre y apellidos…"></div><div class="form-group"><label class="form-label">DNI / NIE *</label><input class="form-input" id="emp-dni" placeholder="12345678A"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Email</label><input class="form-input" id="emp-email" type="email" placeholder="correo@gea.com"></div><div class="form-group"><label class="form-label">Teléfono</label><input class="form-input" id="emp-telefono" placeholder="6XX-XXX-XXX"></div></div>
+
+    <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin:14px 0 8px;border-bottom:1px solid var(--border);padding-bottom:4px">💼 Puesto laboral</div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Cargo</label><select class="form-select" id="emp-cargo"></select></div><div class="form-group"><label class="form-label">Departamento</label><select class="form-select" id="emp-depto"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Zona asignada</label><select class="form-select" id="emp-zona"></select></div><div class="form-group"><label class="form-label">Turno</label><select class="form-select" id="emp-turno"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Reporta a (jefe directo)</label><select class="form-select" id="emp-jefe"></select></div><div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="emp-estado"></select></div></div>
+
+    <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin:14px 0 8px;border-bottom:1px solid var(--border);padding-bottom:4px">📄 Contrato y salario</div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Tipo de contrato</label><select class="form-select" id="emp-contrato"></select></div><div class="form-group"><label class="form-label">Fecha ingreso</label><input class="form-input" id="emp-ingreso" type="date"></div></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Salario bruto (€/mes)</label><input class="form-input" id="emp-salario" type="number" step="0.01" placeholder="0.00"></div>
+      <div class="form-group" id="emp-contratoFin-wrap" style="display:none"><label class="form-label" style="color:var(--amber)">⏰ Fin de contrato *</label><input class="form-input" id="emp-contratoFin" type="date" style="border-color:var(--amber)"></div>
+    </div>
+
+    <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin:14px 0 8px;border-bottom:1px solid var(--border);padding-bottom:4px">🦺 EPP asignado</div>
+    <div class="form-group"><div class="form-label">Selecciona el equipo de protección que utiliza:</div><div id="emp-epp-checks" class="check-grid"></div></div>
+
+    <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin:14px 0 8px;border-bottom:1px solid var(--border);padding-bottom:4px">🎓 Capacitaciones</div>
+    <div class="form-group"><div class="form-label">Capacitaciones completadas:</div><div id="emp-cap-checks" class="check-grid"></div></div>
+
+    <div class="form-row"><div class="form-group"><label class="form-label">Talla de uniforme</label><input class="form-input" id="emp-uniforme" placeholder="S / M / L / XL"></div></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-emp')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="saveEmp()" style="background:#6366f1">💾 Guardar empleado</button></div>
+</div></div>
+
+<!-- Contrato -->
+<div class="modal-overlay" id="modal-con"><div class="modal" style="width:540px">
+  <div class="modal-header"><span class="modal-title" id="modal-con-title">➕ Nuevo Contrato</span><div class="modal-close" onclick="closeModal('modal-con')">×</div></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Empleado *</label><select class="form-select" id="con-empleado"></select></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Tipo de contrato</label><select class="form-select" id="con-tipo"></select></div><div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="con-estado"></select></div></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Fecha inicio</label><input class="form-input" id="con-inicio" type="date"></div>
+      <div class="form-group" id="con-fin-wrap" style="display:none"><label class="form-label" style="color:var(--amber)">⏰ Fecha fin *</label><input class="form-input" id="con-fin" type="date" style="border-color:var(--amber)"></div>
+    </div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Salario (€/mes)</label><input class="form-input" id="con-salario" type="number" step="0.01"></div><div class="form-group"><label class="form-label">Jornada</label><input class="form-input" id="con-jornada" placeholder="40h/sem"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">N° renovaciones</label><input class="form-input" id="con-renovaciones" type="number" value="0" min="0"></div></div>
+    <div class="form-group"><label class="form-label">Observaciones</label><textarea class="form-input" id="con-obs" placeholder="Notas del contrato…" rows="2"></textarea></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-con')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="saveCon()" style="background:#6366f1">💾 Guardar contrato</button></div>
+</div></div>
+
+<!-- Nómina con cálculo automático -->
+<div class="modal-overlay" id="modal-nom"><div class="modal" style="width:540px">
+  <div class="modal-header"><span class="modal-title" id="modal-nom-title">➕ Nueva Nómina</span><div class="modal-close" onclick="closeModal('modal-nom')">×</div></div>
+  <div class="modal-body">
+    <div class="form-row"><div class="form-group"><label class="form-label">Empleado *</label><select class="form-select" id="nom-empleado"></select></div><div class="form-group"><label class="form-label">Período</label><select class="form-select" id="nom-periodo"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Salario base (€)</label><input class="form-input" id="nom-salarioBase" type="number" step="0.01"></div><div class="form-group"><label class="form-label">Horas extra</label><input class="form-input" id="nom-hExtras" type="number" value="0" min="0"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Plus noche (€)</label><input class="form-input" id="nom-plusNoche" type="number" step="0.01" value="0"></div><div class="form-group"><label class="form-label">Descuentos (€)</label><input class="form-input" id="nom-descuentos" type="number" step="0.01" value="0"></div></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">💰 Neto a pagar (€) — auto</label><input class="form-input" id="nom-neto" type="number" step="0.01" value="0" style="background:rgba(46,204,138,.1);color:var(--green);font-weight:700"></div>
+      <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="nom-estado"></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Fecha de pago</label><input class="form-input" id="nom-fechaPago" type="date"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-nom')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="saveNom()" style="background:#6366f1">💾 Guardar nómina</button></div>
+</div></div>
+
+<!-- Vacaciones -->
+<div class="modal-overlay" id="modal-vac"><div class="modal" style="width:520px">
+  <div class="modal-header"><span class="modal-title" id="modal-vac-title">➕ Nueva Solicitud</span><div class="modal-close" onclick="closeModal('modal-vac')">×</div></div>
+  <div class="modal-body">
+    <div class="form-row"><div class="form-group"><label class="form-label">Empleado *</label><select class="form-select" id="vac-empleado"></select></div><div class="form-group"><label class="form-label">Tipo de permiso</label><select class="form-select" id="vac-tipo"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Inicio</label><input class="form-input" id="vac-inicio" type="date"></div><div class="form-group"><label class="form-label">Fin</label><input class="form-input" id="vac-fin" type="date"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Días (auto)</label><input class="form-input" id="vac-dias" type="number" value="0" style="background:var(--bg3)"></div><div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="vac-estado"></select></div></div>
+    <div class="form-group"><label class="form-label">Aprobado por</label><select class="form-select" id="vac-aprobadoPor"></select></div>
+    <div class="form-group"><label class="form-label">Observaciones</label><input class="form-input" id="vac-obs" placeholder="Notas…"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-vac')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="saveVac()" style="background:#6366f1">💾 Guardar solicitud</button></div>
+</div></div>
+
+<!-- Evaluación con visualizador en tiempo real -->
+<div class="modal-overlay" id="modal-eva"><div class="modal" style="width:580px">
+  <div class="modal-header"><span class="modal-title" id="modal-eva-title">➕ Nueva Evaluación</span><div class="modal-close" onclick="closeModal('modal-eva')">×</div></div>
+  <div class="modal-body">
+    <div class="form-row"><div class="form-group"><label class="form-label">Empleado *</label><select class="form-select" id="eva-empleado"></select></div><div class="form-group"><label class="form-label">Período</label><select class="form-select" id="eva-periodo"></select></div></div>
+
+    <div style="display:grid;grid-template-columns:1fr 140px;gap:16px;align-items:center">
+      <div>
+        <div class="eva-slider-row"><label>Puntualidad</label><input class="form-input" id="eva-puntualidad" type="number" min="0" max="10" step="0.5"></div>
+        <div class="eva-slider-row"><label>Rendimiento</label><input class="form-input" id="eva-rendimiento" type="number" min="0" max="10" step="0.5"></div>
+        <div class="eva-slider-row"><label>Trabajo en equipo</label><input class="form-input" id="eva-trabajo_equipo" type="number" min="0" max="10" step="0.5"></div>
+        <div class="eva-slider-row"><label>Cumplimiento</label><input class="form-input" id="eva-cumplimiento" type="number" min="0" max="10" step="0.5"></div>
+      </div>
+      <div style="text-align:center;padding:14px;background:var(--bg3);border-radius:10px" id="eva-total-display"></div>
+    </div>
+
+    <div class="form-row" style="margin-top:8px"><div class="form-group"><label class="form-label">Evaluador</label><select class="form-select" id="eva-evaluador"></select></div><div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="eva-fecha" type="date"></div></div>
+    <div class="form-group"><label class="form-label">Observaciones</label><textarea class="form-input" id="eva-obs" placeholder="Comentarios…" rows="2"></textarea></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-eva')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="saveEva()" style="background:#6366f1">💾 Guardar evaluación</button></div>
+</div></div>
+
+<!-- Postulante -->
+<div class="modal-overlay" id="modal-pos"><div class="modal" style="width:520px">
+  <div class="modal-header"><span class="modal-title" id="modal-pos-title">➕ Nuevo Postulante</span><div class="modal-close" onclick="closeModal('modal-pos')">×</div></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Nombre completo *</label><input class="form-input" id="pos-nombre" placeholder="Nombre del postulante…"></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Cargo solicitado</label><select class="form-select" id="pos-cargo"></select></div><div class="form-group"><label class="form-label">Zona preferida</label><select class="form-select" id="pos-zona"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Fecha postulación</label><input class="form-input" id="pos-fecha" type="date"></div><div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="pos-estado"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Archivo CV</label><input class="form-input" id="pos-cv" placeholder="cv.pdf"></div><div class="form-group"><label class="form-label">Nota entrevista (0-10)</label><input class="form-input" id="pos-nota" type="number" min="0" max="10" step="0.5" value="0"></div></div>
+    <div class="form-group"><label class="form-label">Observaciones</label><input class="form-input" id="pos-obs" placeholder="Notas de la entrevista…"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-pos')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="savePos()" style="background:#6366f1">💾 Guardar postulante</button></div>
+</div></div>
+
+<!-- Capacitación -->
+<div class="modal-overlay" id="modal-cap"><div class="modal" style="width:560px">
+  <div class="modal-header"><span class="modal-title" id="modal-cap-title">➕ Nueva Capacitación</span><div class="modal-close" onclick="closeModal('modal-cap')">×</div></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Nombre de la capacitación *</label><input class="form-input" id="cap-nombre" placeholder="Ej: Manejo de químicos…"></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="cap-tipo"></select></div><div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="cap-estado"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Duración</label><input class="form-input" id="cap-duracion" placeholder="8h"></div><div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="cap-fecha" type="date"></div></div>
+    <div class="form-group"><label class="form-label">Instructor / Entidad</label><input class="form-input" id="cap-instructor" placeholder="Nombre del instructor o empresa…"></div>
+    <div class="form-group"><label class="form-label">Empleados asistentes</label><div id="cap-emp-checks" class="check-grid"></div></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-cap')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="saveCap()" style="background:#6366f1">💾 Guardar capacitación</button></div>
+</div></div>
+
+<!-- Observación de asistencia -->
+<div class="modal-overlay" id="modal-obs"><div class="modal" style="width:420px">
+  <div class="modal-header"><span class="modal-title">📝 Observación · <span id="obs-emp-name"></span></span><div class="modal-close" onclick="closeModal('modal-obs')">×</div></div>
+  <div class="modal-body">
+    <input type="hidden" id="obs-emp-id">
+    <div class="form-group"><label class="form-label">Nota / Justificación</label><textarea class="form-input" id="obs-text" placeholder="Ej: Llegó tarde por avería en el bus…" rows="3"></textarea></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-obs')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="guardarAsistenciaObs()" style="background:#6366f1">💾 Guardar nota</button></div>
+</div></div>
+
+<!-- Detalle / Ficha empleado -->
+<div class="modal-overlay" id="modal-detail"><div class="modal" style="width:580px">
+  <div class="modal-header"><span class="modal-title" id="modal-detail-title">Ficha</span><div class="modal-close" onclick="closeModal('modal-detail')">×</div></div>
+  <div class="modal-body" id="detail-content"></div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-detail')">Cerrar</button></div>
+</div></div>
+
+<!-- Confirmar -->
+<div class="modal-overlay" id="modal-confirm"><div class="modal" style="width:380px">
+  <div class="modal-header"><span class="modal-title">Confirmar acción</span><div class="modal-close" onclick="closeModal('modal-confirm')">×</div></div>
+  <div class="modal-body"><p id="confirm-msg" style="font-size:13px;color:var(--text2);line-height:1.6"></p></div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-confirm')">Cancelar</button><button class="btn btn-primary btn-sm" id="confirm-ok-btn" style="background:var(--red)">Confirmar</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* Helpers para tabs y filtros */
+function showAsiTab(tab, btn) {
+  document.querySelectorAll('.asi-tabs button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('asi-tab-hoy').style.display = tab === 'hoy' ? '' : 'none';
+  document.getElementById('asi-tab-historico').style.display = tab === 'historico' ? '' : 'none';
+}
+
+function filterCards(value) {
+  const v = value.toLowerCase();
+  document.querySelectorAll('.emp-card').forEach(c => {
+    c.style.display = c.textContent.toLowerCase().includes(v) ? '' : 'none';
+  });
+}
+</script>
+
+<script src="js/data.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/main.js"></script>
+<script src="js/render/pages.js"></script>
+<script src="js/app.js"></script>
+
+  <!-- GEA NAV: topbar unificada -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.GEA_NAV) GEA_NAV.init({ module: 'rrhh', label: 'Recursos Humanos' });
+      if (window.GEA_AUTH) GEA_AUTH.updateUI();
+    });
+  </script>
+</body>
+</html>

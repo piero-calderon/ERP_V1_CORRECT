@@ -1,0 +1,173 @@
+/* ============================================================
+   ia.css — Estética Futurista y Minimalista (GEA AI)
+   ============================================================ */
+
+:root {
+  --ia-bg: #050505;
+  --ia-card: #0d0d0d;
+  --ia-accent: #8b5cf6; /* Violeta Neón */
+  --ia-accent-glow: rgba(139, 92, 246, 0.3);
+  --ia-border: rgba(255,255,255,0.06);
+  --text-muted: #808080;
+}
+
+body {
+  margin: 0;
+  background: var(--ia-bg);
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.ia-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr 350px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Col 1: Historial/Navegación */
+.ia-sidebar {
+  border-right: 1px solid var(--ia-border);
+  padding: 24px;
+  background: rgba(255,255,255,0.01);
+}
+
+.ia-btn-new {
+  width: 100%;
+  padding: 12px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--ia-border);
+  border-radius: 12px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: 0.2s;
+}
+.ia-btn-new:hover { background: rgba(255,255,255,0.08); border-color: var(--ia-accent); }
+
+/* Col 2: Chat Principal */
+.ia-chat-container {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.ia-messages {
+  flex: 1;
+  padding: 40px 10%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  scrollbar-width: none;
+}
+
+.ia-msg {
+  display: flex;
+  gap: 20px;
+  animation: fadeIn 0.4s ease-out;
+}
+
+.ia-msg-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items:center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.ia-msg-user .ia-msg-icon { background: #333; }
+.ia-msg-bot .ia-msg-icon { background: var(--ia-accent); box-shadow: 0 0 15px var(--ia-accent-glow); }
+
+.ia-msg-content {
+  line-height: 1.6;
+  font-size: 15px;
+  color: #e0e0e0;
+  max-width: 800px;
+}
+
+/* Chat Input */
+.ia-input-zone {
+  padding: 24px 10%;
+  background: linear-gradient(0deg, var(--ia-bg) 0%, transparent 100%);
+}
+
+.ia-input-wrapper {
+  background: var(--ia-card);
+  border: 1px solid var(--ia-border);
+  border-radius: 16px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  transition: border-color 0.3s;
+}
+.ia-input-wrapper:focus-within { border-color: var(--ia-accent); }
+
+.ia-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+  padding: 8px 0;
+}
+
+/* Col 3: Insights/Acciones */
+.ia-insights {
+  border-left: 1px solid var(--ia-border);
+  padding: 24px;
+  background: rgba(255,255,255,0.01);
+  overflow-y: auto;
+}
+
+.ia-card {
+  background: var(--ia-card);
+  border: 1px solid var(--ia-border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  transition: transform 0.2s;
+}
+.ia-card:hover { transform: scale(1.02); }
+
+.ia-card-tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--ia-accent);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.ia-card-title { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+.ia-card-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; margin-bottom: 16px; }
+
+.ia-btn-action {
+  width: 100%;
+  padding: 10px;
+  background: var(--ia-accent);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

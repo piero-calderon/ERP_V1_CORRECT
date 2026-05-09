@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Principal — Sistema de Gestión Empresarial</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- ═══ GEA SHARED ═══ -->
+  <link rel="stylesheet" href="shared/tokens.css">
+  <script src="shared/auth.js"></script>
+  <script src="shared/api-client.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body data-page="dashboard">
+
+<!-- ══════════════════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════════════ -->
+<header class="header">
+
+  <!-- Logo -->
+  <div class="header-logo-zone">
+    <div class="logo-icon">GEA</div>
+    <div class="logo-text">
+      <strong>GEA SERVICES</strong>
+      <span>SISTEMA DE GESTIÓN</span>
+    </div>
+  </div>
+
+  <!-- Izquierda -->
+  <div class="header-left">
+    <button class="sidebar-toggle icon-btn" id="sidebarToggle" title="Colapsar menú">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <span class="header-title">Panel Principal</span>
+
+    <!-- Buscador -->
+    <div class="search-bar">
+      <i class="fa-solid fa-magnifying-glass search-icon"></i>
+      <input type="text" id="searchInput" placeholder="Buscar módulos…" autocomplete="off" />
+    </div>
+  </div>
+
+  <!-- Derecha -->
+  <div class="header-right">
+    <span class="header-date" id="headerDate"></span>
+
+    <!-- Notificaciones -->
+    <button class="icon-btn" id="notifBtn" title="Notificaciones">
+      <i class="fa-solid fa-bell"></i>
+      <span class="notif-badge"></span>
+    </button>
+
+    <!-- Configuración -->
+    <button class="icon-btn" title="Configuración" onclick="window.showToast('Configuración en desarrollo', 'info')">
+      <i class="fa-solid fa-gear"></i>
+    </button>
+
+    <!-- Usuario -->
+    <div class="user-chip" id="userChip" role="button" aria-haspopup="true">
+      <div class="user-avatar" id="userAvatar">DG</div>
+      <div class="user-info" style="display:flex; flex-direction:column; line-height:1.2;">
+        <span class="user-name" id="userName">Operador</span>
+        <span class="user-role" id="userRole" style="font-size:10px; color:var(--text-muted);">Rol</span>
+      </div>
+      <i class="fa-solid fa-chevron-down chevron" style="font-size:11px"></i>
+
+      <div class="user-dropdown" id="userDropdown">
+        <a href="#"><i class="fa-solid fa-user" style="width:16px"></i> Mi perfil</a>
+        <a href="#"><i class="fa-solid fa-shield-halved" style="width:16px"></i> Seguridad</a>
+        <a href="#"><i class="fa-solid fa-palette" style="width:16px"></i> Preferencias</a>
+        <hr />
+        <a href="#" class="danger" id="btnCerrarSesion">
+          <i class="fa-solid fa-right-from-bracket" style="width:16px"></i> Cerrar sesión
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <nav class="sidebar-nav">
+
+    <!-- Dashboard -->
+    <div class="nav-item active" data-module="dashboard" data-href="index.html">
+      <span class="nav-icon"><i class="fa-solid fa-table-columns"></i></span>
+      <span class="nav-label">Dashboard</span>
+    </div>
+
+    <!-- Área Administrativa -->
+    <div class="nav-category">Área Administrativa</div>
+    <div class="nav-item" data-module="contabilidad" data-href="contabilidad-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+      <span class="nav-label">Contabilidad</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+    <div class="nav-item" data-module="documentos" data-href="documentos-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-folder-open"></i></span>
+      <span class="nav-label">Documentos</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+    <div class="nav-item" data-module="reportes" data-href="reportes-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-chart-bar"></i></span>
+      <span class="nav-label">Reportes</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+
+    <!-- Área Comercial -->
+    <div class="nav-category">Área Comercial</div>
+    <div class="nav-item" data-module="crm" data-href="crm-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-handshake"></i></span>
+      <span class="nav-label">CRM</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+    <div class="nav-item" data-module="ventas" data-href="ventas-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-bag-shopping"></i></span>
+      <span class="nav-label">Ventas</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+    <div class="nav-item" data-module="ecommerce" data-href="ecommerce-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-cart-shopping"></i></span>
+      <span class="nav-label">E-commerce</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+
+    <!-- Área Operativa -->
+    <div class="nav-category">Área Operativa</div>
+    <div class="nav-item" data-module="almacen" data-href="almacen-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-warehouse"></i></span>
+      <span class="nav-label">Almacén</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+    <div class="nav-item" data-module="produccion" data-href="produccion-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-industry"></i></span>
+      <span class="nav-label">Producción</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+    <div class="nav-item" data-module="compras" data-href="compras-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-truck"></i></span>
+      <span class="nav-label">Compras</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+
+    <!-- Gestión Empresarial -->
+    <div class="nav-category">Gestión Empresarial</div>
+    <div class="nav-item" data-module="rrhh" data-href="rrhh-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-users"></i></span>
+      <span class="nav-label">Recursos Humanos</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+    <div class="nav-item" data-module="proyectos" data-href="proyectos-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-diagram-project"></i></span>
+      <span class="nav-label">Proyectos</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+    <div class="nav-item" data-module="planificacion" data-href="planificacion-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-calendar-days"></i></span>
+      <span class="nav-label">Planificación</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+
+    <!-- Sistemas Digitales -->
+    <div class="nav-category">Sistemas Digitales</div>
+    <div class="nav-item" data-module="comunicaciones" data-href="comunicaciones-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-comments"></i></span>
+      <span class="nav-label">Comunicaciones</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+    <div class="nav-item" data-module="helpdesk" data-href="helpdesk-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-headset"></i></span>
+      <span class="nav-label">Helpdesk</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+    <div class="nav-item" data-module="ia" data-href="ia-app/index.html">
+      <span class="nav-icon"><i class="fa-solid fa-robot"></i></span>
+      <span class="nav-label">Inteligencia Artificial</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+
+  </nav>
+
+  <!-- Footer sidebar -->
+  <div class="sidebar-footer">
+    <div class="nav-item" onclick="window.showToast('Configuración en desarrollo','info')">
+      <span class="nav-icon"><i class="fa-solid fa-sliders"></i></span>
+      <span class="nav-label sidebar-footer-label">Configuración</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════════════
+     PANEL DE NOTIFICACIONES
+══════════════════════════════════════════════════════ -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-header">
+    <h3><i class="fa-solid fa-bell" style="color:var(--accent);margin-right:8px"></i>Notificaciones</h3>
+    <button class="notif-close" id="notifClose"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="notif-list">
+    <div class="notif-item">
+      <div class="notif-dot orange"></div>
+      <div class="notif-text">
+        <strong>Stock bajo — Cemento Portland</strong>
+        Quedan 12 unidades. Por debajo del mínimo establecido.
+        <div class="notif-time">Hace 5 minutos</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-dot green"></div>
+      <div class="notif-text">
+        <strong>Pedido #4821 completado</strong>
+        El pedido fue despachado correctamente al cliente.
+        <div class="notif-time">Hace 28 minutos</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-dot blue"></div>
+      <div class="notif-text">
+        <strong>Nuevo usuario registrado</strong>
+        Carlos Méndez se unió al sistema como Operador.
+        <div class="notif-time">Hace 1 hora</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-dot red"></div>
+      <div class="notif-text">
+        <strong>Error de sincronización</strong>
+        No se pudo conectar con el servidor de reportes.
+        <div class="notif-time">Hace 2 horas</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-dot green"></div>
+      <div class="notif-text">
+        <strong>Respaldo completado</strong>
+        Copia de seguridad diaria realizada con éxito.
+        <div class="notif-time">Hace 4 horas</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     CONTENIDO PRINCIPAL
+══════════════════════════════════════════════════════ -->
+<main class="main-content" id="mainContent">
+
+  <!-- Banner superior -->
+  <div class="top-banner fade-up">
+    <span class="banner-flag">🏢</span>
+    <div class="banner-info">
+      <h4>Centro de Operaciones — Sede Principal</h4>
+      <p>Bienvenido al sistema de gestión empresarial integrado</p>
+    </div>
+    <span class="banner-date" id="headerDate2"></span>
+    <a href="almacen-app/index.html" class="banner-cta">Ir a Almacén →</a>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card red">
+      <div class="kpi-top">
+        <span class="kpi-label">Ventas del mes</span>
+        <div class="kpi-icon red"><i class="fa-solid fa-arrow-trend-up"></i></div>
+      </div>
+      <div class="kpi-value" data-target="84320" data-prefix="€ ">€ 0</div>
+      <div class="kpi-change up"><i class="fa-solid fa-caret-up"></i> +12.4% vs mes anterior</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-top">
+        <span class="kpi-label">Productos en stock</span>
+        <div class="kpi-icon blue"><i class="fa-solid fa-boxes-stacked"></i></div>
+      </div>
+      <div class="kpi-value" data-target="1248">0</div>
+      <div class="kpi-change up"><i class="fa-solid fa-caret-up"></i> +38 esta semana</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-top">
+        <span class="kpi-label">Pedidos activos</span>
+        <div class="kpi-icon green"><i class="fa-solid fa-clipboard-list"></i></div>
+      </div>
+      <div class="kpi-value" data-target="57">0</div>
+      <div class="kpi-change down"><i class="fa-solid fa-caret-down"></i> −3 pendientes por despachar</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-top">
+        <span class="kpi-label">Alertas de stock</span>
+        <div class="kpi-icon orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      </div>
+      <div class="kpi-value" data-target="8">0</div>
+      <div class="kpi-change down"><i class="fa-solid fa-caret-down"></i> 3 productos críticos</div>
+    </div>
+  </div>
+
+  <!-- ══ ÁREA ADMINISTRATIVA ══ -->
+  <div class="modules-section">
+    <div class="section-header">
+      <h2 class="section-title">Área Administrativa</h2>
+    </div>
+    <div class="modules-grid">
+
+<!-- CONTABILIDAD → habilitado -->
+      <div class="module-card active-module" data-module="contabilidad" data-href="contabilidad-app/index.html">
+        <div class="module-icon icon-blue"><i class="fa-solid fa-file-invoice-dollar" style="color:#fff"></i></div>
+        <span class="module-name">Contabilidad</span>
+        <span class="module-status active">Activo</span>
+      </div>
+
+<!-- DOCUMENTOS → habilitado -->
+      <div class="module-card active-module" data-module="documentos" data-href="documentos-app/index.html">
+        <div class="module-icon icon-indigo"><i class="fa-solid fa-folder-open" style="color:#fff"></i></div>
+        <span class="module-name">Documentos</span>
+        <span class="module-status active">Activo</span>
+      </div>
+<!-- REPORTES → habilitado -->
+
+      <div class="module-card active-module" data-module="reportes" data-href="reportes-app/index.html">
+        <div class="module-icon icon-purple"><i class="fa-solid fa-chart-bar" style="color:#fff"></i></div>
+        <span class="module-name">Reportes</span>
+        <span class="module-status active">Activo</span>
+      </div>
+
+      <div class="module-card dev" data-module="firma-digital">
+        <div class="module-icon icon-teal"><i class="fa-solid fa-file-signature" style="color:#fff"></i></div>
+        <span class="module-name">Firma Digital</span>
+        <span class="module-status dev">En desarrollo</span>
+      </div>
+
+      <div class="module-card dev" data-module="facturacion">
+        <div class="module-icon icon-orange"><i class="fa-solid fa-receipt" style="color:#fff"></i></div>
+        <span class="module-name">Facturación</span>
+        <span class="module-status dev">En desarrollo</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ ÁREA COMERCIAL ══ -->
+  <div class="modules-section">
+    <div class="section-header">
+      <h2 class="section-title">Área Comercial</h2>
+    </div>
+    <div class="modules-grid">
+
+      <div class="module-card active-module" data-module="crm" data-href="crm-app/index.html">
+        <div class="module-icon icon-green"><i class="fa-solid fa-handshake" style="color:#fff"></i></div>
+        <span class="module-name">CRM</span>
+        <span class="module-status active">Activo</span>
+      </div>
+
+      <div class="module-card active-module" data-module="ventas" data-href="ventas-app/index.html">
+        <div class="module-icon icon-red"><i class="fa-solid fa-bag-shopping" style="color:#fff"></i></div>
+        <span class="module-name">Ventas</span>
+        <span class="module-status active">Activo</span>
+      </div>
+
+      <div class="module-card active-module" data-module="ecommerce" data-href="ecommerce-app/index.html">
+        <div class="module-icon icon-cyan"><i class="fa-solid fa-cart-shopping" style="color:#fff"></i></div>
+        <span class="module-name">E-commerce</span>
+        <span class="module-status active">Activo</span>
+      </div>
+
+      <div class="module-card dev" data-module="marketing">
+        <div class="module-icon icon-pink"><i class="fa-solid fa-envelope-open-text" style="color:#fff"></i></div>
+        <span class="module-name">Marketing Digital</span>
+        <span class="module-status dev">En desarrollo</span>
+      </div>
+
+      <div class="module-card dev" data-module="sitio-web">
+        <div class="module-icon icon-orange"><i class="fa-solid fa-globe" style="color:#fff"></i></div>
+        <span class="module-name">Sitio Web</span>
+        <span class="module-status dev">En desarrollo</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ ÁREA OPERATIVA ══ -->
+  <div class="modules-section">
+    <div class="section-header">
+      <h2 class="section-title">Área Operativa</h2>
+    </div>
+    <div class="modules-grid">
+
+      <!-- ALMACÉN → habilitado -->
+      <div class="module-card active-module" data-module="almacen" data-href="almacen-app/index.html">
+        <div class="module-icon icon-green"><i class="fa-solid fa-warehouse" style="color:#fff"></i></div>
+        <span class="module-name">Almacén</span>
+        <span class="module-status active">Activo</span>
+      </div>
+
+      <!-- PRODUCCIÓN → habilitado -->
+      <div class="module-card active-module" data-module="produccion" data-href="produccion-app/index.html">
+        <div class="module-icon icon-orange"><i class="fa-solid fa-industry" style="color:#fff"></i></div>
+        <span class="module-name">Producción</span>
+        <span class="module-status active">Activo</span>
+      </div>
+
+      <!-- COMPRAS → habilitado -->
+      <div class="module-card active-module" data-module="compras" data-href="compras-app/index.html">
+        <div class="module-icon icon-blue"><i class="fa-solid fa-truck" style="color:#fff"></i></div>
+        <span class="module-name">Compras</span>
+        <span class="module-status active">Activo</span>
+      </div>
+
+      <div class="module-card dev" data-module="inventario">
+        <div class="module-icon icon-indigo"><i class="fa-solid fa-boxes-stacked" style="color:#fff"></i></div>
+        <span class="module-name">Inventario</span>
+        <span class="module-status dev">En desarrollo</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ GESTIÓN EMPRESARIAL ══ -->
+  <div class="modules-section">
+    <div class="section-header">
+      <h2 class="section-title">Gestión Empresarial</h2>
+    </div>
+    <div class="modules-grid">
+
+      <div class="module-card dev" data-module="rrhh" data-href="rrhh-app/index.html">
+        <div class="module-icon icon-purple"><i class="fa-solid fa-users" style="color:#fff"></i></div>
+        <span class="module-name">Recursos Humanos</span>
+        <span class="module-status active">Dev</span>
+      </div>
+
+      <div class="module-card active-module" data-module="proyectos" data-href="proyectos-app/index.html">
+        <div class="module-icon icon-blue"><i class="fa-solid fa-diagram-project" style="color:#fff"></i></div>
+        <span class="module-name">Proyectos</span>
+        <span class="module-status active">Activo</span>
+      </div>
+
+      <div class="module-card active-module" data-module="planificacion" data-href="planificacion-app/index.html">
+        <div class="module-icon icon-green"><i class="fa-solid fa-calendar-days" style="color:#fff"></i></div>
+        <span class="module-name">Planificación</span>
+        <span class="module-status active">Activo</span>
+      </div>
+
+      <div class="module-card dev" data-module="control-horas">
+        <div class="module-icon icon-orange"><i class="fa-solid fa-clock" style="color:#fff"></i></div>
+        <span class="module-name">Control de Horas</span>
+        <span class="module-status dev">En desarrollo</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ SISTEMAS DIGITALES ══ -->
+  <div class="modules-section">
+    <div class="section-header">
+      <h2 class="section-title">Sistemas Digitales</h2>
+    </div>
+    <div class="modules-grid">
+
+      <div class="module-card active-module" data-module="comunicaciones" data-href="comunicaciones-app/index.html">
+        <div class="module-icon icon-cyan"><i class="fa-solid fa-comments" style="color:#fff"></i></div>
+        <span class="module-name">Comunicaciones</span>
+        <span class="module-status active">Activo</span>
+      </div>
+
+      <div class="module-card active-module" data-module="helpdesk" data-href="helpdesk-app/index.html">
+        <div class="module-icon icon-red"><i class="fa-solid fa-headset" style="color:#fff"></i></div>
+        <span class="module-name">Helpdesk</span>
+        <span class="module-status active">Activo</span>
+      </div>
+
+      <div class="module-card active-module" data-module="ia" data-href="ia-app/index.html">
+        <div class="module-icon icon-indigo"><i class="fa-solid fa-robot" style="color:#fff"></i></div>
+        <span class="module-name">Inteligencia Artificial</span>
+        <span class="module-status active">Activo</span>
+      </div>
+
+      <div class="module-card dev" data-module="seguridad">
+        <div class="module-icon icon-purple"><i class="fa-solid fa-shield-halved" style="color:#fff"></i></div>
+        <span class="module-name">Seguridad</span>
+        <span class="module-status dev">En desarrollo</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    © 2026 GEA SERVICES SRLS · Todos los derechos reservados · Sistema de Gestión Empresarial v2.0
+  </footer>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════
+     MODAL "EN DESARROLLO"
+══════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="devModal">
+  <div class="modal">
+    <h3>🚧 Módulo en desarrollo</h3>
+    <p>El módulo <strong id="devModalName"></strong> está actualmente en fase de desarrollo y estará disponible próximamente.<br><br>
+    Por ahora, puede acceder al módulo de <strong>Almacén</strong> que ya se encuentra operativo.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="devModalClose">Cerrar</button>
+      <a href="almacen-app/index.html" class="btn btn-primary">Ir a Almacén</a>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="script.js"></script>
+<script>
+  // Fecha también en banner
+  document.getElementById('headerDate2').textContent =
+    new Date().toLocaleDateString('es-ES', { day:'2-digit', month:'short', year:'numeric' });
+</script>
+</body>
+</html>

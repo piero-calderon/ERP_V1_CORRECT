@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEA Services — Sistema de Reportes</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .badge.b-teal   { background:var(--tealg);   color:var(--teal);   border-color:var(--teal);   }
+    .badge.b-purple { background:var(--purplebg); color:var(--purple); border-color:var(--purple); }
+    .kpi-purple { border-left:3px solid var(--purple); }
+    .progress-bar { background:var(--bg4); border-radius:4px; height:6px; overflow:hidden; }
+    .progress-fill { height:100%; border-radius:4px; transition:width .4s; }
+  </style>
+  <!-- ═══ GEA SHARED — NO EDITAR MANUALMENTE ═══
+       Tokens de diseño, auth y API client centralizados.
+       Para ajustes visuales: editar shared/tokens.css
+       Para cambiar auth: editar shared/auth.js
+       Para conectar backend: editar shared/api-client.js
+  ═══════════════════════════════════════════════════ -->
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <script src="../shared/auth.js"></script>
+  <script>
+    // Guard síncrono: redirige antes de que el DOM se pinte
+    (function() { GEA_AUTH.guard(); })();
+  </script>
+  <script src="../shared/api-client.js" defer></script>
+  <script src="../shared/nav.js" defer></script>
+</head>
+<body>
+<div id="app-wrapper" style="display:flex">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-badge">
+      <div class="logo-icon" style="background:var(--amber)">GEA</div>
+      <div>
+        <div class="logo-text">GEA Services</div>
+        <div class="logo-sub">SRLS · Reportes</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" data-page="inicio" onclick="showPage('inicio', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1L1 7h2v7h4v-4h2v4h4V7h2L8 1z"/></svg>
+        Inicio
+      </div>
+      <div class="nav-item" data-page="dashboard" onclick="showPage('dashboard', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+        Dashboard Ejecutivo
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Reportes por módulo</div>
+      <div class="nav-item" data-page="ventas" onclick="showPage('ventas', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12l3-4 3 2 3-5 3 3"/></svg>
+        Ventas
+      </div>
+      <div class="nav-item" data-page="compras" onclick="showPage('compras', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12v9a1 1 0 01-1 1H3a1 1 0 01-1-1V4z"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/></svg>
+        Compras
+      </div>
+      <div class="nav-item" data-page="produccion" onclick="showPage('produccion', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="10" height="8" rx="1"/><path d="M1 7h2M13 7h2"/></svg>
+        Producción
+      </div>
+      <div class="nav-item" data-page="almacen" onclick="showPage('almacen', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="6" width="14" height="8" rx="1"/><path d="M1 6l7-4 7 4"/></svg>
+        Almacén
+      </div>
+      <div class="nav-item" data-page="financiero" onclick="showPage('financiero', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v2l1.5 1.5"/><path d="M6 11h4"/></svg>
+        Financiero
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Gestión</div>
+      <div class="nav-item" data-page="guardados" onclick="showPage('guardados', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h12v10a1 1 0 01-1 1H3a1 1 0 01-1-1V3z"/><path d="M5 3V1h6v2"/><path d="M5 9h6M5 12h4"/></svg>
+        Reportes guardados
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Sistema</div>
+      <div class="nav-item" data-page="config" onclick="showPage('config', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg>
+        Configuración
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar" id="user-avatar-initials">AG</div>
+      <div class="user-info">
+        <div class="user-name" id="session-user-name">Analista</div>
+        <div class="user-role" id="session-user-role">Reportes</div>
+      </div>
+    </div>
+    <div class="logout-btn" onclick="logoutUser()" title="Cerrar sesión">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 14H3C1.895 14 1 13.105 1 12V4C1 2.895 1.895 2 3 2H6M10 11L14 8M14 8L10 5M14 8H4"/></svg>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div>
+      <span class="page-title" id="page-title">Inicio</span>
+      <span class="page-sub"   id="page-sub">— Panel de acceso rápido</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v9M4 7l4 4 4-4"/><path d="M2 13h12"/></svg>
+        Exportar CSV
+      </button>
+      <button class="btn btn-ghost btn-sm" onclick="downloadBackup()" style="border-color:var(--amber);color:var(--amber)">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2"/><path d="M8 1v8M5 6l3 3 3-3"/></svg>
+        Backup JSON
+      </button>
+      <div class="notif-btn" onclick="toggleNotifPanel()">
+        <div class="notif-dot" id="notif-dot"></div>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1a5 5 0 015 5v3l1.5 2H1.5L3 9V6a5 5 0 015-5z"/><path d="M6 13a2 2 0 004 0"/></svg>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openNewModal()" style="background:var(--amber);color:#000">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+        Generar reporte
+      </button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- PAGE: INICIO -->
+    <div class="page active" id="page-inicio">
+      <div class="welcome-banner">
+        <div>
+          <div class="welcome-label">BIENVENIDO DE VUELTA</div>
+          <div class="welcome-name">Hola, <span id="inicio-user-name">Usuario</span> 👋</div>
+          <div class="welcome-date" id="inicio-date"></div>
+        </div>
+        <div class="welcome-status">
+          <span class="status-dot"></span> Sistema activo
+        </div>
+      </div>
+
+      <div class="home-section-label">Resumen de indicadores</div>
+      <div class="home-admin-grid" style="margin-bottom:28px">
+        <div class="home-admin-card" style="border-top-color:var(--green)">
+          <div class="home-admin-title">Ventas acumuladas</div>
+          <div class="home-admin-value" style="font-size:18px" id="inicio-stat-ventas">—</div>
+          <div class="home-admin-sub">período actual</div>
+        </div>
+        <div class="home-admin-card" style="border-top-color:var(--blue)">
+          <div class="home-admin-title">Utilidad neta</div>
+          <div class="home-admin-value" style="font-size:18px" id="inicio-stat-utilidad">—</div>
+          <div class="home-admin-sub">ingresos − egresos</div>
+        </div>
+        <div class="home-admin-card" style="border-top-color:var(--amber)">
+          <div class="home-admin-title">Reportes generados</div>
+          <div class="home-admin-value" id="inicio-stat-rpts">—</div>
+          <div class="home-admin-sub">en el sistema</div>
+        </div>
+        <div class="home-admin-card" style="border-top-color:var(--red)">
+          <div class="home-admin-title">Reportes pendientes</div>
+          <div class="home-admin-value" id="inicio-stat-alertas">—</div>
+          <div class="home-admin-sub">por generar</div>
+        </div>
+      </div>
+
+      <div class="home-section-label">Acceso rápido</div>
+      <div class="home-modules-grid">
+        <div class="home-module-card" onclick="showPage('ventas', document.querySelector('[data-page=ventas]'))">
+          <div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#2ecc8a22"/><path d="M8 24l5-7 5 3 5-8 5 5" stroke="#2ecc8a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="home-module-title">Ventas</div>
+          <div class="home-module-desc">Ingresos, pedidos y cumplimiento de meta mensual</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('financiero', document.querySelector('[data-page=financiero]'))">
+          <div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#9b7dff22"/><circle cx="18" cy="18" r="8" stroke="#9b7dff" stroke-width="1.5" fill="none"/><path d="M14 18h8M18 14v8" stroke="#9b7dff" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="home-module-title">Financiero</div>
+          <div class="home-module-desc">Ingresos vs egresos, utilidad y margen neto</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('produccion', document.querySelector('[data-page=produccion]'))">
+          <div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#f5a62322"/><rect x="10" y="12" width="16" height="12" rx="2" stroke="#f5a623" stroke-width="1.5" fill="none"/><path d="M8 17h2M26 17h2" stroke="#f5a623" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="home-module-title">Producción</div>
+          <div class="home-module-desc">Eficiencia, unidades y tasa de rechazo</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('dashboard', document.querySelector('[data-page=dashboard]'))">
+          <div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#4a9eff22"/><rect x="8" y="8" width="8" height="8" rx="2" stroke="#4a9eff" stroke-width="1.5" fill="none"/><rect x="20" y="8" width="8" height="8" rx="2" stroke="#4a9eff" stroke-width="1.5" fill="none"/><rect x="8" y="20" width="8" height="8" rx="2" stroke="#4a9eff" stroke-width="1.5" fill="none"/><rect x="20" y="20" width="8" height="8" rx="2" stroke="#4a9eff" stroke-width="1.5" fill="none"/></svg></div>
+          <div class="home-module-title">Dashboard Ejecutivo</div>
+          <div class="home-module-desc">Vista consolidada de todos los KPIs de la empresa</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: DASHBOARD EJECUTIVO -->
+    <div class="page" id="page-dashboard">
+      <div class="grid-4" id="kpi-grid"></div>
+
+      <div class="grid-2" style="margin-bottom:24px">
+        <div class="card">
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--green)"></div>Ventas vs Meta</div>
+            <div style="display:flex;gap:10px;font-size:11px;color:var(--text3)">
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--green);display:inline-block"></span>Ventas</span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--text3);display:inline-block"></span>Meta</span>
+            </div>
+          </div>
+          <div class="chart-area" id="chart-ventas"></div>
+        </div>
+        <div class="card">
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--amber)"></div>Producción mensual</div></div>
+          <div class="chart-area" id="chart-produccion"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title"><div class="section-dot" style="background:var(--purple)"></div>Financiero</div>
+            <div style="display:flex;gap:10px;font-size:11px;color:var(--text3)">
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--green);display:inline-block"></span>Ingresos</span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--red);display:inline-block"></span>Egresos</span>
+            </div>
+          </div>
+          <div class="chart-area" id="chart-financiero"></div>
+        </div>
+        <div class="card">
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--blue)"></div>Despachos de almacén</div></div>
+          <div class="chart-area" id="chart-almacen"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: VENTAS -->
+    <div class="page" id="page-ventas">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green);font-size:16px" id="v-stat-total">—</div><div class="stat-lbl">Ventas totales</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)"   id="v-stat-pedidos">—</div><div class="stat-lbl">Pedidos</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)"  id="v-stat-meta">—</div><div class="stat-lbl">Cumplim. meta</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--teal);font-size:16px" id="v-stat-ticket">—</div><div class="stat-lbl">Ticket medio</div></div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--green)"></div>Ventas vs Meta mensual</div></div>
+        <div class="chart-area" id="chart-ventas-full"></div>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Mes</th><th>Ingresos (€)</th><th>Meta (€)</th><th>Cumplimiento</th><th>Pedidos</th><th>Clientes</th><th>Ticket medio</th></tr></thead>
+        <tbody id="tbody-ventas"></tbody></table>
+      </div>
+    </div>
+
+    <!-- PAGE: COMPRAS -->
+    <div class="page" id="page-compras">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red);font-size:16px" id="c-stat-gasto">—</div><div class="stat-lbl">Gasto total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)"  id="c-stat-ordenes">—</div><div class="stat-lbl">Órdenes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--teal);font-size:16px" id="c-stat-ticket">—</div><div class="stat-lbl">Gasto / orden</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)" id="c-stat-prvs">—</div><div class="stat-lbl">Proveedores</div></div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--red)"></div>Gasto en compras mensual</div></div>
+        <div class="chart-area" id="chart-compras-full"></div>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Mes</th><th>Gasto (€)</th><th>Órdenes</th><th>Proveedores</th><th>Gasto / orden</th></tr></thead>
+        <tbody id="tbody-compras"></tbody></table>
+      </div>
+    </div>
+
+    <!-- PAGE: PRODUCCIÓN -->
+    <div class="page" id="page-produccion">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)"   id="p-stat-producido">—</div><div class="stat-lbl">Total producido</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--text2)"  id="p-stat-meta">—</div><div class="stat-lbl">Meta total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)"  id="p-stat-eficiencia">—</div><div class="stat-lbl">Eficiencia media</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)"    id="p-stat-rechazos">—</div><div class="stat-lbl">Total rechazos</div></div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-header">
+          <div class="section-title"><div class="section-dot" style="background:var(--blue)"></div>Producido vs Meta</div>
+          <div style="display:flex;gap:10px;font-size:11px;color:var(--text3)">
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--blue);display:inline-block"></span>Producido</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--text3);display:inline-block"></span>Meta</span>
+          </div>
+        </div>
+        <div class="chart-area" id="chart-prod-full"></div>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Mes</th><th>Producido</th><th>Meta</th><th>Eficiencia</th><th>Rechazos</th><th>Tasa rechazo</th></tr></thead>
+        <tbody id="tbody-prod"></tbody></table>
+      </div>
+    </div>
+
+    <!-- PAGE: ALMACÉN -->
+    <div class="page" id="page-almacen">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)"   id="a-stat-cajas">—</div><div class="stat-lbl">Cajas totales</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)"  id="a-stat-despachos">—</div><div class="stat-lbl">Despachos</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)"  id="a-stat-stock">—</div><div class="stat-lbl">Stock actual</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--teal)"   id="a-stat-tasa">—</div><div class="stat-lbl">Tasa despacho</div></div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-header">
+          <div class="section-title"><div class="section-dot" style="background:var(--blue)"></div>Cajas vs Despachos</div>
+          <div style="display:flex;gap:10px;font-size:11px;color:var(--text3)">
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--blue);display:inline-block"></span>Cajas</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--green);display:inline-block"></span>Despachos</span>
+          </div>
+        </div>
+        <div class="chart-area" id="chart-alm-full"></div>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Mes</th><th>Cajas</th><th>Despachos</th><th>Stock</th><th>Tasa despacho</th></tr></thead>
+        <tbody id="tbody-alm"></tbody></table>
+      </div>
+    </div>
+
+    <!-- PAGE: FINANCIERO -->
+    <div class="page" id="page-financiero">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green);font-size:16px"  id="f-stat-ingresos">—</div><div class="stat-lbl">Ingresos totales</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red);font-size:16px"    id="f-stat-egresos">—</div><div class="stat-lbl">Egresos totales</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--purple);font-size:16px" id="f-stat-utilidad">—</div><div class="stat-lbl">Utilidad neta</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--teal)"                  id="f-stat-margen">—</div><div class="stat-lbl">Margen neto</div></div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-header">
+          <div class="section-title"><div class="section-dot" style="background:var(--purple)"></div>Ingresos vs Egresos</div>
+          <div style="display:flex;gap:10px;font-size:11px;color:var(--text3)">
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--green);display:inline-block"></span>Ingresos</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--red);display:inline-block"></span>Egresos</span>
+          </div>
+        </div>
+        <div class="chart-area" id="chart-fin-full"></div>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Mes</th><th>Ingresos (€)</th><th>Egresos (€)</th><th>Utilidad (€)</th><th>Margen</th></tr></thead>
+        <tbody id="tbody-fin"></tbody></table>
+      </div>
+    </div>
+
+    <!-- PAGE: GUARDADOS -->
+    <div class="page" id="page-guardados">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="g-stat-total">0</div><div class="stat-lbl">Total reportes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="g-stat-generados">0</div><div class="stat-lbl">Generados</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)" id="g-stat-pendiente">0</div><div class="stat-lbl">Pendientes</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar reporte…" oninput="filterTable('tbody-guardados', this.value)">
+          </div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-guardados', this.value, 2)">
+            <option value="">Tipo: todos</option>
+            <option>Ventas</option><option>Compras</option><option>Producción</option><option>Almacén</option><option>Financiero</option><option>Ejecutivo</option>
+          </select>
+          <select class="select-filter" onchange="filterTableSelect('tbody-guardados', this.value, 5)">
+            <option value="">Estado: todos</option>
+            <option>Generado</option><option>Pendiente</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openNewModal()" style="margin-left:auto;background:var(--amber);color:#000">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Generar reporte
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>Tipo</th><th>Fecha</th><th>Generado por</th><th>Estado</th><th>Formato</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-guardados"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: CONFIG -->
+    <div class="page" id="page-config">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:16px"><div class="section-dot" style="background:var(--amber)"></div>Períodos de análisis (<span id="cfg-periodos-count">0</span>)</div>
+          <div id="cfg-periodos-list"></div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <input class="form-input" id="cfg-new-periodo" placeholder="Ej: Junio 2025…" style="flex:1;padding:7px 10px;font-size:12px">
+            <button class="btn btn-primary btn-sm" onclick="addPeriodo()" style="background:var(--amber);color:#000">Agregar</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:16px"><div class="section-dot" style="background:var(--blue)"></div>Información del módulo</div>
+          <div class="detail-row"><span class="detail-key">Módulo</span><span class="detail-val">Reportes</span></div>
+          <div class="detail-row"><span class="detail-key">Versión</span><span class="detail-val code">1.0.0</span></div>
+          <div class="detail-row"><span class="detail-key">Empresa</span><span class="detail-val">GEA Services SRLS</span></div>
+          <div class="detail-row"><span class="detail-key">Moneda</span><span class="detail-val">Euros (€)</span></div>
+          <div class="detail-row"><span class="detail-key">Fuente de datos</span><span class="detail-val">Módulos integrados ERP</span></div>
+          <div class="detail-row"><span class="detail-key">Módulos cubiertos</span><span class="detail-val" style="font-size:11px">Ventas, Compras, Producción, Almacén, Financiero</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- MODAL: Reporte -->
+<div class="modal-overlay" id="modal-rpt">
+  <div class="modal" style="width:480px">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-rpt-title">Generar Nuevo Reporte</span>
+      <div class="modal-close" onclick="closeModal('modal-rpt')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Nombre del reporte</label><input class="form-input" id="rpt-nombre" placeholder="Ej: Reporte Ventas Mayo 2025…"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="rpt-tipo"></select></div>
+        <div class="form-group"><label class="form-label">Período</label><select class="form-select" id="rpt-periodo"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="rpt-fecha" type="date"></div>
+        <div class="form-group"><label class="form-label">Formato</label><select class="form-select" id="rpt-formato"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Generado por</label><select class="form-select" id="rpt-generado"></select></div>
+        <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="rpt-estado"></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-rpt')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveRpt()" style="background:var(--amber);color:#000">Guardar reporte</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Confirmar -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="width:380px">
+    <div class="modal-header">
+      <span class="modal-title">Confirmar acción</span>
+      <div class="modal-close" onclick="closeModal('modal-confirm')">×</div>
+    </div>
+    <div class="modal-body"><p id="confirm-msg" style="font-size:13px;color:var(--text2);line-height:1.6"></p></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-confirm')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="confirm-ok-btn" style="background:var(--red)">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/modules/navigation.js"></script>
+<script src="js/render/pages.js"></script>
+<script src="js/app.js"></script>
+
+  <!-- GEA NAV: topbar unificada -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.GEA_NAV) GEA_NAV.init({ module: 'reportes', label: 'Reportes' });
+      if (window.GEA_AUTH) GEA_AUTH.updateUI();
+    });
+  </script>
+</body>
+</html>

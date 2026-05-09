@@ -1,0 +1,120 @@
+/* ============================================================
+   dashboard.css — Estilos Dashboard CRM Premium
+   ============================================================ */
+
+.crm-dashboard {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  padding: 24px;
+  color: var(--text);
+}
+
+/* Metric Cards */
+.metric-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.metric-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
+.metric-label { font-size: 13px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.metric-value { font-size: 32px; font-weight: 800; font-family: var(--mono); }
+.metric-trend { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+.trend-up { color: var(--green); }
+.trend-down { color: var(--red); }
+
+/* Main Grid Layout */
+.dashboard-grid {
+  grid-column: span 4;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+
+.chart-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  min-height: 350px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Table Style */
+.crm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.crm-table th {
+  text-align: left;
+  padding: 12px;
+  color: var(--text3);
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+.crm-table td {
+  padding: 16px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+/* Score Badge */
+.score-badge {
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 11px;
+}
+.score-high { background: rgba(248, 113, 113, 0.15); color: #f87171; }
+.score-medium { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+.score-low { background: rgba(160, 174, 192, 0.15); color: #a0aec0; }
+
+/* Activity List */
+.activity-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.activity-icon {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 12px;
+}
+.activity-content { flex: 1; }
+.activity-time { font-size: 11px; color: var(--text3); }
+
+/* Funnel Graph Mockup */
+.funnel-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+.funnel-step {
+  height: 40px;
+  background: var(--accent);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  font-weight: 600;
+  font-size: 13px;
+  transition: width 0.5s ease-out;
+}

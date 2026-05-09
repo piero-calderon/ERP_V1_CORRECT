@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEA Services — E-Commerce</title>
+
+  <!-- Tipografías -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/ecommerce.css">
+  <!-- ═══ GEA SHARED — NO EDITAR MANUALMENTE ═══
+       Tokens de diseño, auth y API client centralizados.
+       Para ajustes visuales: editar shared/tokens.css
+       Para cambiar auth: editar shared/auth.js
+       Para conectar backend: editar shared/api-client.js
+  ═══════════════════════════════════════════════════ -->
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <script src="../shared/auth.js"></script>
+  <script>
+    // Guard síncrono: redirige antes de que el DOM se pinte
+    (function() { GEA_AUTH.guard(); })();
+  </script>
+  <script src="../shared/api-client.js" defer></script>
+  <script src="../shared/nav.js" defer></script>
+</head>
+<body>
+
+<!-- ============================================================
+     APP WRAPPER
+============================================================ -->
+<div id="app-wrapper" style="display: flex;">
+
+<!-- ============================================================
+     SIDEBAR
+============================================================ -->
+<nav class="sidebar">
+
+  <!-- Logo -->
+  <div class="logo">
+    <div class="logo-badge">
+      <div class="logo-icon">GEA</div>
+      <div>
+        <div class="logo-text">GEA Services</div>
+        <div class="logo-text">SRLS · E-Commerce</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navegación -->
+  <div class="nav">
+
+
+
+    <div class="nav-section">
+      <div class="nav-label">E-Commerce</div>
+      <div class="nav-item active" onclick="showPage('ecommerce', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M2 2h3l2 8h6l2-6H5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="7" cy="13" r="1.5"/><circle cx="12" cy="13" r="1.5"/>
+        </svg>
+        Catálogo
+      </div>
+      <div class="nav-item" onclick="showPage('cart', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M4 2v12m8-12v12M2 4h12M2 12h12"/>
+        </svg>
+        Mi Carrito
+      </div>
+      <div class="nav-item" onclick="showPage('pedidos', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M3 2h10a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z"/>
+          <path d="M5 6h6M5 9h4"/>
+        </svg>
+        Mis Pedidos
+      </div>
+    </div>
+
+
+
+  </div>
+
+  <!-- Usuario en sesión -->
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar" id="user-avatar-initials">JP</div>
+      <div class="user-info">
+        <div class="user-name" id="session-user-name">Juan Pérez</div>
+        <div class="user-role" id="session-user-role">Operador</div>
+      </div>
+    </div>
+    <div class="logout-btn" onclick="logoutUser()" title="Cerrar Sesión">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M6 14H3C1.89543 14 1 13.1046 1 12V4C1 2.89543 1.89543 2 3 2H6M10 11L14 8M14 8L10 5M14 8H4"/>
+      </svg>
+    </div>
+  </div>
+
+</nav>
+<!-- END SIDEBAR -->
+
+
+<!-- ============================================================
+     MAIN
+============================================================ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">
+        <span id="page-title">Tienda</span>
+        <span class="topbar-subtitle" id="page-sub">— Catálogo de productos</span>
+      </div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()" title="Exportar datos de la página actual">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M8 1v9M4 7l4 4 4-4"/><path d="M2 13h12"/>
+        </svg>
+        Exportar CSV
+      </button>
+      <button class="btn btn-success btn-sm" onclick="downloadBackup()" title="Descargar backup completo JSON">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2"/><path d="M8 1v8M5 6l3 3 3-3"/>
+        </svg>
+        Backup JSON
+      </button>
+      <div class="notif-btn" onclick="toggleNotifPanel()" title="Alertas de stock">
+        <div class="notif-dot" id="notif-dot"></div>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M8 1a5 5 0 015 5v3l1.5 2H1.5L3 9V6a5 5 0 015-5z"/>
+          <path d="M6 13a2 2 0 004 0"/>
+        </svg>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openNewModal()">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8 2v12M2 8h12"/>
+        </svg>
+        Nuevo registro
+      </button>
+    </div>
+  </header>
+  <!-- END Topbar -->
+
+  <!-- Contenido de páginas -->
+  <div class="content">
+
+    <!-- ======================================================
+         PAGE: E-COMMERCE (Catálogo)
+    ====================================================== -->
+    <div class="page active" id="page-ecommerce">
+      <div class="eco-header">
+        <div>
+          <h2 class="eco-title">Catálogo de Productos</h2>
+          <p class="eco-subtitle">Explora nuestra selección y realiza tus pedidos corporativos.</p>
+        </div>
+      </div>
+
+      <div class="eco-filters">
+        <div class="eco-search">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="7" cy="7" r="4"/><path d="M11 11l3 3"/>
+          </svg>
+          <input type="text" id="eco-search-input" placeholder="Buscar por nombre o SKU..." oninput="filterEcommerce()">
+        </div>
+        <select class="eco-select" id="eco-cat-filter" onchange="filterEcommerce()">
+          <option value="">Todas las Categorías</option>
+        </select>
+        <select class="eco-select" id="eco-price-filter" onchange="filterEcommerce()">
+          <option value="">Cualquier Precio</option>
+          <option value="0-50">Hasta $50</option>
+          <option value="50-100">$50 - $100</option>
+          <option value="100+">Más de $100</option>
+        </select>
+      </div>
+
+      <div class="eco-grid" id="ecommerce-products-grid">
+        <!-- Las tarjetas se inyectan aquí via renderEcommerce() -->
+      </div>
+    </div>
+    <!-- END PAGE: E-COMMERCE -->
+
+    <!-- ======================================================
+         PAGE: DETALLE DE PRODUCTO
+    ====================================================== -->
+    <div class="page" id="page-producto">
+      <div style="margin-bottom: 24px;">
+        <button class="btn btn-ghost" onclick="showPage('ecommerce', document.querySelector('[onclick*=\'ecommerce\']'))">
+          ← Volver al catálogo
+        </button>
+      </div>
+      <div id="eco-detail-content">
+        <!-- Detalle inyectado via JS -->
+      </div>
+    </div>
+    <!-- END PAGE: DETALLE -->
+
+    <!-- ======================================================
+         PAGE: CARRITO DE COMPRAS
+    ====================================================== -->
+    <div class="page" id="page-cart">
+      <div class="eco-header">
+        <div>
+          <h2 class="eco-title">Tu Carrito</h2>
+          <p class="eco-subtitle">Revisa los productos antes de procesar el pedido.</p>
+        </div>
+        <span class="badge b-amber">Total items: <span id="cart-total-items">0</span></span>
+      </div>
+
+      <div class="grid-2" style="grid-template-columns: 2fr 1fr; gap: 32px;">
+        <div class="table-wrap" style="box-shadow: none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Precio</th>
+                <th>Cantidad</th>
+                <th>Subtotal</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cart-table-body">
+              <!-- Items del carrito -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="eco-checkout-summary">
+          <h3 class="eco-section-title">Resumen</h3>
+          <div class="eco-summary-row">
+            <span>Subtotal</span>
+            <span id="cart-subtotal-val">$0.00</span>
+          </div>
+          <div class="eco-summary-row">
+            <span>Impuestos (18%)</span>
+            <span id="cart-tax-val">$0.00</span>
+          </div>
+          <div class="eco-summary-row total">
+            <span>Total</span>
+            <span id="cart-total-val">$0.00</span>
+          </div>
+          <button class="btn btn-primary" style="width: 100%; margin-top: 24px; justify-content: center; padding: 12px;" onclick="goToCheckout()" id="btn-go-checkout" disabled>
+            Continuar al Checkout
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- END PAGE: CARRITO -->
+
+    <!-- ======================================================
+         PAGE: CHECKOUT
+    ====================================================== -->
+    <div class="page" id="page-checkout">
+      <div style="margin-bottom: 24px;">
+        <button class="btn btn-ghost" onclick="showPage('cart', document.querySelector('[onclick*=\'cart\']'))">
+          ← Volver al carrito
+        </button>
+      </div>
+
+      <div class="eco-checkout-grid">
+        <div class="eco-checkout-form">
+          <div class="eco-form-section">
+            <h3 class="eco-section-title"><div class="section-dot"></div>1. Datos de Envío</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Nombre Completo</label>
+                <input type="text" class="form-input" id="chk-name" placeholder="Ej. Juan Pérez">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Teléfono</label>
+                <input type="text" class="form-input" id="chk-phone" placeholder="+51 987654321">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Dirección de entrega</label>
+              <input type="text" class="form-input" id="chk-address" placeholder="Av. Principal 123, Ciudad">
+            </div>
+          </div>
+
+          <div class="eco-form-section">
+            <h3 class="eco-section-title"><div class="section-dot" style="background:var(--purple)"></div>2. Método de Pago</h3>
+            <label class="eco-radio-card">
+              <input type="radio" name="payment_method" value="contra_entrega" checked>
+              <div>
+                <div style="font-size: 13px; font-weight: 500; color: var(--text);">Contra entrega</div>
+                <div style="font-size: 11px; color: var(--text3);">Paga en efectivo o tarjeta al recibir</div>
+              </div>
+            </label>
+            <label class="eco-radio-card">
+              <input type="radio" name="payment_method" value="transferencia">
+              <div>
+                <div style="font-size: 13px; font-weight: 500; color: var(--text);">Transferencia Bancaria</div>
+                <div style="font-size: 11px; color: var(--text3);">Te enviaremos los datos por correo</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="eco-checkout-summary">
+          <h3 class="eco-section-title">Confirmar Pedido</h3>
+          <div id="chk-items-list" style="margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 16px;">
+            <!-- Items resumen -->
+          </div>
+          <div class="eco-summary-row">
+            <span>Peso estimado</span>
+            <span id="chk-weight">0.0 kg</span>
+          </div>
+          <div class="eco-summary-row">
+            <span>Envío</span>
+            <span style="color:var(--green)">Gratis</span>
+          </div>
+          <div class="eco-summary-row total">
+            <span>Total a Pagar</span>
+            <span id="chk-total-val">$0.00</span>
+          </div>
+          <button class="btn btn-primary" style="width: 100%; margin-top: 24px; justify-content: center; padding: 12px;" onclick="processCheckout()">
+            Confirmar Pedido
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- END PAGE: CHECKOUT -->
+
+    <!-- ======================================================
+         PAGE: HISTORIAL DE PEDIDOS
+    ====================================================== -->
+    <div class="page" id="page-pedidos">
+      <div class="eco-header">
+        <div>
+          <h2 class="eco-title">Mis Pedidos</h2>
+          <p class="eco-subtitle">Historial de compras realizadas.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID Pedido</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+              <th>Total</th>
+              <th>Productos</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body">
+            <!-- Historial renderizado aquí -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- END PAGE: HISTORIAL -->
+
+  </div>
+  <!-- END .content -->
+
+</div>
+<!-- END MAIN -->
+
+
+<!-- ============================================================
+     MODALES
+============================================================ -->
+
+<!-- Modal: Detalle genérico (box / pallet) -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-detail-title">Detalle</span>
+      <div class="modal-close" onclick="closeModal('modal-detail')">×</div>
+    </div>
+    <div class="modal-body" id="modal-detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-detail')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Confirmación -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="width:360px">
+    <div class="modal-body" style="padding:28px 24px">
+      <div class="confirm-box">
+        <div class="confirm-icon">⚠️</div>
+        <div class="confirm-msg" id="confirm-msg">¿Estás seguro?</div>
+        <div class="confirm-btns">
+          <button class="btn btn-ghost" onclick="closeModal('modal-confirm')">Cancelar</button>
+          <button class="btn btn-danger" id="confirm-ok-btn">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Pallet -->
+<div class="modal-overlay" id="modal-pallet">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-pallet-title">Nuevo registro de pallet</span>
+      <div class="modal-close" onclick="closeModal('modal-pallet')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Tipo de pallet</label>
+          <select class="form-select" id="pal-tipo"><option>EUR</option><option>EPAL</option><option>EUR/EPAL</option></select>
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Fecha</label>
+          <input type="date" class="form-input" id="pal-fecha">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Hora llegada</label>
+          <input type="time" class="form-input" id="pal-llegada" value="08:00">
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Hora fin descarga</label>
+          <input type="time" class="form-input" id="pal-fin" value="09:30">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Total EUR</label>
+          <input type="number" class="form-input" placeholder="0" id="pal-eur" min="0">
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Total EPAL</label>
+          <input type="number" class="form-input" placeholder="0" id="pal-epal" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Asignados (Affidamento)</label>
+          <input type="number" class="form-input" placeholder="0" id="pal-asig" min="0">
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Devueltos (Reso)</label>
+          <input type="number" class="form-input" placeholder="0" id="pal-dev" min="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Operador</label>
+        <select class="form-select" id="pal-op"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Estado</label>
+        <select class="form-select" id="pal-estado"><option>Completado</option><option>Pendiente</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nota de señalización</label>
+        <textarea class="form-input" placeholder="Observaciones..." id="pal-nota"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-pallet')">Cancelar</button>
+      <button class="btn btn-primary" id="pal-save-btn" onclick="savePallet()">Guardar registro</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Box -->
+<div class="modal-overlay" id="modal-box">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-box-title">Nueva caja</span>
+      <div class="modal-close" onclick="closeModal('modal-box')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Codice ID</label>
+          <input class="form-input" placeholder="BOX-0001" id="box-id">
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Código de barras</label>
+          <input class="form-input" placeholder="BC..." id="box-bc">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Order</label>
+          <input class="form-input" placeholder="ORD-1001" id="box-order">
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Cliente</label>
+          <select class="form-select" id="box-cli"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Zona</label>
+          <select class="form-select" id="box-zona">
+            <option>Z1</option><option>Z2</option><option>Z3</option><option>Z4</option><option>Z5</option>
+          </select>
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="box-status">
+            <option>ASIGNADA</option><option>EN PREPARACIÓN</option>
+            <option>EN ALMACÉN</option><option>DESPACHADA</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Productos en caja</label>
+        <div class="prod-editor">
+          <div class="prod-tag-list" id="box-prods-list"></div>
+          <div style="display:flex; gap:8px; align-items:flex-end">
+            <div style="flex:1">
+              <label class="form-label">Producto</label>
+              <select class="form-select" id="box-prod-sel"></select>
+            </div>
+            <div style="width:80px">
+              <label class="form-label">Cantidad</label>
+              <input type="number" class="form-input" id="box-prod-qty" placeholder="1" min="1" value="1">
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="addProdToBox()" style="margin-bottom:1px">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-box')">Cancelar</button>
+      <button class="btn btn-primary" id="box-save-btn" onclick="saveBox()">Crear caja</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Producto -->
+<div class="modal-overlay" id="modal-producto">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-producto-title">Agregar producto</span>
+      <div class="modal-close" onclick="closeModal('modal-producto')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Código</label>
+          <input class="form-input" placeholder="PROD-011" id="prod-code">
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Nombre</label>
+          <input class="form-input" placeholder="Nombre del producto" id="prod-name">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Categoría</label>
+          <select class="form-select" id="prod-cat">
+            <option>Electrónica</option><option>Alimentos</option>
+            <option>Ferretería</option><option>Textil</option><option>Varios</option>
+          </select>
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Stock</label>
+          <input type="number" class="form-input" placeholder="0" id="prod-stock" min="0" value="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Zona</label>
+          <select class="form-select" id="prod-zona">
+            <option>Z1</option><option>Z2</option><option>Z3</option><option>Z4</option><option>Z5</option>
+          </select>
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Rack</label>
+          <input class="form-input" placeholder="R-01" id="prod-rack">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-producto')">Cancelar</button>
+      <button class="btn btn-primary" id="prod-save-btn" onclick="saveProducto()">Agregar producto</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Pedido -->
+<div class="modal-overlay" id="modal-pedido">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-pedido-title">Nuevo pedido</span>
+      <div class="modal-close" onclick="closeModal('modal-pedido')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">ID Pedido</label>
+          <input class="form-input" placeholder="ORD-1010" id="ped-id">
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Cliente</label>
+          <select class="form-select" id="ped-cli"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Fecha</label>
+          <input type="date" class="form-input" id="ped-fecha">
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Estado</label>
+          <select class="form-select" id="ped-estado">
+            <option>Pendiente</option><option>Asignado</option>
+            <option>En proceso</option><option>Completado</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Total productos</label>
+          <input type="number" class="form-input" placeholder="0" id="ped-prods" min="0" value="0">
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Cajas</label>
+          <input type="number" class="form-input" placeholder="0" id="ped-cajas" min="0" value="0">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-pedido')">Cancelar</button>
+      <button class="btn btn-primary" id="ped-save-btn" onclick="savePedido()">Crear pedido</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal: Usuario -->
+<div class="modal-overlay" id="modal-user">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-user-title">Nuevo usuario</span>
+      <div class="modal-close" onclick="closeModal('modal-user')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Nombre completo</label>
+          <input class="form-input" placeholder="Nombre Apellido" id="usr-name">
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" placeholder="email@gea.com" id="usr-email">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Rol</label>
+          <select class="form-select" id="usr-rol">
+            <option>Operador</option><option>Supervisor</option><option>Admin</option>
+          </select>
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Estado</label>
+          <select class="form-select" id="usr-estado">
+            <option>Activo</option><option>Inactivo</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-user')">Cancelar</button>
+      <button class="btn btn-primary" id="usr-save-btn" onclick="saveUser()">Crear usuario</button>
+    </div>
+  </div>
+</div>
+<!-- END MODALES -->
+
+</div>
+<!-- END APP WRAPPER -->
+
+<!-- Toast de notificaciones -->
+<div class="toast" id="toast"></div>
+
+
+<!-- ============================================================
+     SCRIPTS — orden de carga obligatorio
+============================================================ -->
+<script src="js/data.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/modules/navigation.js"></script>
+<script src="js/modules/modals.js"></script>
+<script src="js/modules/crud.js"></script>
+
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+
+<script type="module">
+  import { renderEcommerce } from './js/render/ecommerceView.js';
+  import { renderCart } from './js/render/cartView.js';
+  
+  window.renderEcommerce = renderEcommerce;
+  window.renderCart = renderCart;
+  
+  renderEcommerce();
+  renderCart();
+</script>
+
+
+  <!-- GEA NAV: topbar unificada -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.GEA_NAV) GEA_NAV.init({ module: 'ecommerce', label: 'E-Commerce' });
+      if (window.GEA_AUTH) GEA_AUTH.updateUI();
+    });
+  </script>
+</body>
+</html>

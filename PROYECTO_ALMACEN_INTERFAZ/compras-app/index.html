@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEA Services — Sistema de Compras</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- ═══ GEA SHARED — NO EDITAR MANUALMENTE ═══
+       Tokens de diseño, auth y API client centralizados.
+       Para ajustes visuales: editar shared/tokens.css
+       Para cambiar auth: editar shared/auth.js
+       Para conectar backend: editar shared/api-client.js
+  ═══════════════════════════════════════════════════ -->
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <script src="../shared/auth.js"></script>
+  <script>
+    // Guard síncrono: redirige antes de que el DOM se pinte
+    (function() { GEA_AUTH.guard(); })();
+  </script>
+  <script src="../shared/api-client.js" defer></script>
+  <script src="../shared/nav.js" defer></script>
+</head>
+<body>
+
+<div id="app-wrapper" style="display:flex">
+
+<!-- ============================================================
+     SIDEBAR
+============================================================ -->
+<nav class="sidebar">
+
+  <div class="logo">
+    <div class="logo-badge">
+      <div class="logo-icon" style="background:var(--green)">GEA</div>
+      <div>
+        <div class="logo-text">GEA Services</div>
+        <div class="logo-sub">SRLS · Compras</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" data-page="inicio" onclick="showPage('inicio', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1L1 7h2v7h4v-4h2v4h4V7h2L8 1z"/></svg>
+        Inicio
+      </div>
+      <div class="nav-item" data-page="dashboard" onclick="showPage('dashboard', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+        Dashboard
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Compras</div>
+      <div class="nav-item" data-page="solicitudes" onclick="showPage('solicitudes', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h10a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M5 6h6M5 9h4"/></svg>
+        Solicitudes
+      </div>
+      <div class="nav-item" data-page="ordenes" onclick="showPage('ordenes', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12v9a1 1 0 01-1 1H3a1 1 0 01-1-1V4z"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M6 8h4M6 11h2"/></svg>
+        Órdenes de Compra
+      </div>
+      <div class="nav-item" data-page="recepciones" onclick="showPage('recepciones', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v9M4 7l4 4 4-4"/><rect x="2" y="12" width="12" height="3" rx="1"/></svg>
+        Recepciones
+      </div>
+      <div class="nav-item" data-page="proveedores" onclick="showPage('proveedores', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="3"/><path d="M1 14c0-2.8 2-5 5-5"/><path d="M10 10l1.5 1.5L14 9"/><circle cx="12" cy="11" r="3"/></svg>
+        Proveedores
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Finanzas</div>
+      <div class="nav-item" data-page="pagos" onclick="showPage('pagos', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="14" height="9" rx="1.5"/><path d="M1 7h14"/><path d="M4 11h2M9 11h3"/></svg>
+        Pagos a Proveedores
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Análisis</div>
+      <div class="nav-item" data-page="reportes" onclick="showPage('reportes', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12l3-4 3 2 3-5 3 3"/><rect x="1" y="1" width="14" height="14" rx="2"/></svg>
+        Reportes
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Sistema</div>
+      <div class="nav-item" data-page="config" onclick="showPage('config', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M3.2 12.8l1.4-1.4M11.4 4.6l1.4-1.4"/></svg>
+        Configuración
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar" id="user-avatar-initials">AG</div>
+      <div class="user-info">
+        <div class="user-name" id="session-user-name">Comprador</div>
+        <div class="user-role" id="session-user-role">Compras</div>
+      </div>
+    </div>
+    <div class="logout-btn" onclick="logoutUser()" title="Cerrar sesión">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 14H3C1.895 14 1 13.105 1 12V4C1 2.895 1.895 2 3 2H6M10 11L14 8M14 8L10 5M14 8H4"/></svg>
+    </div>
+  </div>
+
+</nav>
+
+
+<!-- ============================================================
+     MAIN
+============================================================ -->
+<div class="main">
+
+  <header class="topbar">
+    <div>
+      <span class="page-title" id="page-title">Inicio</span>
+      <span class="page-sub"   id="page-sub">— Panel de acceso rápido</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v9M4 7l4 4 4-4"/><path d="M2 13h12"/></svg>
+        Exportar CSV
+      </button>
+      <button class="btn btn-ghost btn-sm" onclick="downloadBackup()" style="border-color:var(--green);color:var(--green)">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2"/><path d="M8 1v8M5 6l3 3 3-3"/></svg>
+        Backup JSON
+      </button>
+      <div class="notif-btn" onclick="toggleNotifPanel()" title="Alertas de compras">
+        <div class="notif-dot" id="notif-dot"></div>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1a5 5 0 015 5v3l1.5 2H1.5L3 9V6a5 5 0 015-5z"/><path d="M6 13a2 2 0 004 0"/></svg>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openNewModal()" style="background:var(--green)">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+        Nuevo registro
+      </button>
+    </div>
+  </header>
+
+  <div class="content">
+
+
+    <!-- ======================================================
+         PAGE: INICIO
+    ====================================================== -->
+    <div class="page active" id="page-inicio">
+
+      <!-- Banner de bienvenida -->
+      <div class="welcome-banner">
+        <div>
+          <div class="welcome-label">BIENVENIDO DE VUELTA</div>
+          <div class="welcome-name">Hola, <span id="inicio-user-name">Usuario</span> 👋</div>
+          <div class="welcome-date" id="inicio-date"></div>
+        </div>
+        <div class="welcome-status">
+          <span class="status-dot"></span> Sistema activo
+        </div>
+      </div>
+
+      <div class="home-section-label">Resumen general</div>
+      <div class="home-admin-grid" style="margin-bottom:28px">
+        <div class="home-admin-card" style="border-top-color:var(--green)">
+          <div class="home-admin-title">Órdenes de compra</div>
+          <div class="home-admin-value" id="inicio-stat-ocs">—</div>
+          <div class="home-admin-sub">emitidas en el sistema</div>
+        </div>
+        <div class="home-admin-card" style="border-top-color:var(--blue)">
+          <div class="home-admin-title">Proveedores activos</div>
+          <div class="home-admin-value" id="inicio-stat-prvs">—</div>
+          <div class="home-admin-sub">disponibles</div>
+        </div>
+        <div class="home-admin-card" style="border-top-color:var(--amber)">
+          <div class="home-admin-title">Gasto total</div>
+          <div class="home-admin-value" style="font-size:20px" id="inicio-stat-gasto">—</div>
+          <div class="home-admin-sub">órdenes activas</div>
+        </div>
+        <div class="home-admin-card" style="border-top-color:var(--red)">
+          <div class="home-admin-title">Alertas activas</div>
+          <div class="home-admin-value" id="inicio-stat-alertas">—</div>
+          <div class="home-admin-sub">requieren atención</div>
+        </div>
+      </div>
+
+      <div class="home-section-label">Acceso rápido</div>
+      <div class="home-modules-grid">
+        <div class="home-module-card" onclick="showPage('solicitudes', document.querySelector('[data-page=solicitudes]'))">
+          <div class="home-module-icon">
+            <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#2ecc8a22"/><path d="M10 10h16v16H10z" rx="2" stroke="#2ecc8a" stroke-width="1.5" fill="none"/><path d="M13 15h10M13 19h7" stroke="#2ecc8a" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="home-module-title">Solicitudes</div>
+          <div class="home-module-desc">Gestión de solicitudes de compra por área</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('ordenes', document.querySelector('[data-page=ordenes]'))">
+          <div class="home-module-icon">
+            <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#4a9eff22"/><path d="M10 12h16v12a1 1 0 01-1 1H11a1 1 0 01-1-1V12z" stroke="#4a9eff" stroke-width="1.5" fill="none"/><path d="M10 12V10a1 1 0 011-1h14a1 1 0 011 1v2" stroke="#4a9eff" stroke-width="1.5"/></svg>
+          </div>
+          <div class="home-module-title">Órdenes de Compra</div>
+          <div class="home-module-desc">Emisión, seguimiento y aprobación de OC</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('recepciones', document.querySelector('[data-page=recepciones]'))">
+          <div class="home-module-icon">
+            <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#f5a62322"/><path d="M18 8v12M12 16l6 6 6-6" stroke="#f5a623" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 26h20" stroke="#f5a623" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="home-module-title">Recepciones</div>
+          <div class="home-module-desc">Control de conformidad en recepción de mercancías</div>
+        </div>
+        <div class="home-module-card" onclick="showPage('pagos', document.querySelector('[data-page=pagos]'))">
+          <div class="home-module-icon">
+            <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#9b7dff22"/><rect x="8" y="12" width="20" height="13" rx="2" stroke="#9b7dff" stroke-width="1.5" fill="none"/><path d="M8 17h20" stroke="#9b7dff" stroke-width="1.5"/><path d="M12 22h4M20 22h4" stroke="#9b7dff" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="home-module-title">Pagos</div>
+          <div class="home-module-desc">Control de pagos y cuentas por pagar a proveedores</div>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: DASHBOARD
+    ====================================================== -->
+    <div class="page" id="page-dashboard">
+
+      <div class="grid-4" id="kpi-grid"></div>
+
+      <div style="margin-bottom:24px">
+        <div class="section-header">
+          <div class="section-title"><div class="section-dot" style="background:var(--green)"></div>Órdenes de compra recientes</div>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('ordenes', document.querySelector('[data-page=ordenes]'))">Ver todas</button>
+        </div>
+        <div class="table-wrap" style="border:none;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius)">
+          <table>
+            <thead><tr><th>ID</th><th>Proveedor</th><th>Total</th><th>Entrega</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="dash-oc-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:24px">
+        <div>
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--blue)"></div>Proveedores activos</div></div>
+          <div class="card" id="dash-prv-list"></div>
+        </div>
+        <div>
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--amber)"></div>Solicitudes recientes</div></div>
+          <div class="card" id="dash-sol-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title"><div class="section-dot" style="background:var(--green)"></div>Gasto mensual (€)</div>
+        </div>
+        <div class="chart-area" id="dash-chart"></div>
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: SOLICITUDES
+    ====================================================== -->
+    <div class="page" id="page-solicitudes">
+
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="sol-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)"  id="sol-stat-pendiente">0</div><div class="stat-lbl">Pendientes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)"   id="sol-stat-proceso">0</div><div class="stat-lbl">En proceso</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)"  id="sol-stat-aprobadas">0</div><div class="stat-lbl">Aprobadas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)"    id="sol-stat-rechazadas">0</div><div class="stat-lbl">Rechazadas</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar solicitud…" oninput="filterTable('tbody-solicitudes', this.value)">
+          </div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-solicitudes', this.value, 6)">
+            <option value="">Estado: todos</option>
+            <option>Pendiente</option><option>En proceso</option><option>Aprobada</option><option>Rechazada</option>
+          </select>
+          <select class="select-filter" onchange="filterTableSelect('tbody-solicitudes', this.value, 5)">
+            <option value="">Prioridad: todas</option>
+            <option>Alta</option><option>Media</option><option>Baja</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openNewSol()" style="margin-left:auto;background:var(--green)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Nueva solicitud
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Descripción</th><th>Área</th><th>Solicitante</th><th>Fecha</th><th>Prioridad</th><th>Estado</th><th>OC asignada</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-solicitudes"></tbody>
+        </table>
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: ÓRDENES DE COMPRA
+    ====================================================== -->
+    <div class="page" id="page-ordenes">
+
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="oc-stat-total">0</div><div class="stat-lbl">Total OC</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)"   id="oc-stat-aprobadas">0</div><div class="stat-lbl">Aprobadas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)"  id="oc-stat-pendientes">0</div><div class="stat-lbl">Pendientes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)"  id="oc-stat-recibidas">0</div><div class="stat-lbl">Recibidas</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)"    id="oc-stat-canceladas">0</div><div class="stat-lbl">Canceladas</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar OC / proveedor…" oninput="filterTable('tbody-ordenes', this.value)">
+          </div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-ordenes', this.value, 6)">
+            <option value="">Estado: todos</option>
+            <option>Borrador</option><option>Pendiente</option><option>Aprobada</option><option>Recibida</option><option>Cancelada</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openNewOc()" style="margin-left:auto;background:var(--green)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Nueva OC
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Proveedor</th><th>Ítems</th><th>Total</th><th>Emisión</th><th>Entrega</th><th>Estado</th><th>Pago</th><th>Solicitante</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-ordenes"></tbody>
+        </table>
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: RECEPCIONES
+    ====================================================== -->
+    <div class="page" id="page-recepciones">
+
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="rec-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="rec-stat-conforme">0</div><div class="stat-lbl">Conformes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)"   id="rec-stat-noconf">0</div><div class="stat-lbl">No conformes</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar recepción / OC…" oninput="filterTable('tbody-recepciones', this.value)">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openNewRec()" style="margin-left:auto;background:var(--green)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Nueva recepción
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>OC</th><th>Proveedor</th><th>Fecha</th><th>Ítems</th><th>Conformidad</th><th>Observaciones</th><th>Receptor</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-recepciones"></tbody>
+        </table>
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: PROVEEDORES
+    ====================================================== -->
+    <div class="page" id="page-proveedores">
+
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="prv-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="prv-stat-activos">0</div><div class="stat-lbl">Activos</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)"   id="prv-stat-inactivos">0</div><div class="stat-lbl">Inactivos</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar proveedor / RUC…" oninput="filterTable('tbody-proveedores', this.value)">
+          </div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-proveedores', this.value, 8)">
+            <option value="">Estado: todos</option>
+            <option>Activo</option><option>Inactivo</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openNewPrv()" style="margin-left:auto;background:var(--green)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Nuevo proveedor
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>RUC</th><th>Contacto</th><th>Email</th><th>Teléfono</th><th>Categoría</th><th>País</th><th>Estado</th><th>Condición</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-proveedores"></tbody>
+        </table>
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: PAGOS
+    ====================================================== -->
+    <div class="page" id="page-pagos">
+
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="pag-stat-total">0</div><div class="stat-lbl">Total pagos</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)"  id="pag-stat-pagados">0</div><div class="stat-lbl">Pagados</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)"  id="pag-stat-pendiente">0</div><div class="stat-lbl">Pendientes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--red)"    id="pag-stat-vencidos">0</div><div class="stat-lbl">Vencidos</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green);font-size:16px" id="pag-stat-monto">—</div><div class="stat-lbl">Por pagar</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+            <input class="search-input" type="text" placeholder="Buscar pago / OC…" oninput="filterTable('tbody-pagos', this.value)">
+          </div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-pagos', this.value, 6)">
+            <option value="">Estado: todos</option>
+            <option>Pendiente</option><option>Pagado</option><option>Vencido</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openNewPago()" style="margin-left:auto;background:var(--green)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+            + Registrar pago
+          </button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>OC</th><th>Proveedor</th><th>Monto</th><th>Método</th><th>Fecha</th><th>Estado</th><th>Vencimiento</th><th>Acciones</th></tr></thead>
+          <tbody id="tbody-pagos"></tbody>
+        </table>
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: REPORTES
+    ====================================================== -->
+    <div class="page" id="page-reportes">
+
+      <div class="stat-row" style="margin-bottom:24px">
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green);font-size:16px" id="rep-stat-gasto">—</div><div class="stat-lbl">Gasto total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue);font-size:16px"  id="rep-stat-pagado">—</div><div class="stat-lbl">Pagado</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber);font-size:16px" id="rep-stat-pend">—</div><div class="stat-lbl">Por pagar</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--teal)"                  id="rep-stat-prvs">—</div><div class="stat-lbl">Proveedores activos</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--green)"></div>Gasto por proveedor</div></div>
+          <table>
+            <thead><tr><th>Proveedor</th><th>Total €</th><th>Categoría</th></tr></thead>
+            <tbody id="rep-prv-table"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--blue)"></div>OC por estado</div></div>
+          <table>
+            <thead><tr><th>Estado</th><th>Cantidad</th><th>Total €</th></tr></thead>
+            <tbody id="rep-estado-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================
+         PAGE: CONFIGURACIÓN
+    ====================================================== -->
+    <div class="page" id="page-config">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:16px"><div class="section-dot" style="background:var(--green)"></div>Áreas solicitantes (<span id="cfg-areas-count">0</span>)</div>
+          <div id="cfg-areas-list"></div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <input class="form-input" id="cfg-new-area" placeholder="Nueva área…" style="flex:1;padding:7px 10px;font-size:12px">
+            <button class="btn btn-primary btn-sm" onclick="addArea()" style="background:var(--green)">Agregar</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:16px"><div class="section-dot" style="background:var(--blue)"></div>Información del módulo</div>
+          <div class="detail-row"><span class="detail-key">Módulo</span><span class="detail-val">Compras</span></div>
+          <div class="detail-row"><span class="detail-key">Versión</span><span class="detail-val code">1.0.0</span></div>
+          <div class="detail-row"><span class="detail-key">Empresa</span><span class="detail-val">GEA Services SRLS</span></div>
+          <div class="detail-row"><span class="detail-key">Moneda</span><span class="detail-val">Euros (€)</span></div>
+          <div class="detail-row"><span class="detail-key">IGV</span><span class="detail-val">18%</span></div>
+        </div>
+      </div>
+    </div>
+
+
+  </div><!-- end .content -->
+</div><!-- end .main -->
+</div><!-- end #app-wrapper -->
+
+
+<!-- ============================================================
+     MODALES
+============================================================ -->
+
+<!-- Modal: Orden de Compra -->
+<div class="modal-overlay" id="modal-oc">
+  <div class="modal" style="width:620px">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-oc-title">Nueva Orden de Compra</span>
+      <div class="modal-close" onclick="closeModal('modal-oc')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Proveedor</label><select class="form-select" id="oc-proveedor"></select></div>
+        <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="oc-estado"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fecha emisión</label><input class="form-input" id="oc-fecha" type="date"></div>
+        <div class="form-group"><label class="form-label">Fecha entrega estimada</label><input class="form-input" id="oc-entrega" type="date"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Condición de pago</label><select class="form-select" id="oc-pago"></select></div>
+        <div class="form-group"><label class="form-label">Solicitante</label><select class="form-select" id="oc-solicitante"></select></div>
+      </div>
+      <!-- Ítems -->
+      <div style="margin-bottom:10px">
+        <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.3px;margin-bottom:8px;text-transform:uppercase">Ítems de la orden</div>
+        <div style="display:grid;grid-template-columns:1fr 80px 100px auto;gap:6px;margin-bottom:6px">
+          <input class="form-input" id="oc-item-prod"   placeholder="Producto / descripción…" style="padding:6px 10px;font-size:12px">
+          <input class="form-input" id="oc-item-qty"    placeholder="Qty" type="number" style="padding:6px 10px;font-size:12px">
+          <input class="form-input" id="oc-item-precio" placeholder="Precio €" type="number" step="0.01" style="padding:6px 10px;font-size:12px">
+          <button class="btn btn-primary btn-sm" onclick="addOcItem()" style="background:var(--green);padding:6px 12px">+</button>
+        </div>
+        <div class="table-wrap" style="border:1px solid var(--border)">
+          <table>
+            <thead><tr><th>Producto</th><th>Qty</th><th>Precio</th><th>Subtotal</th><th></th></tr></thead>
+            <tbody id="oc-items-tbody"></tbody>
+          </table>
+        </div>
+        <div style="text-align:right;margin-top:8px;font-size:13px;font-weight:600;color:var(--green)">Total: <span id="oc-total-display">€ 0.00</span></div>
+      </div>
+      <div class="form-group"><label class="form-label">Observaciones</label><textarea class="form-input" id="oc-obs" placeholder="Instrucciones especiales…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-oc')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveOc()" style="background:var(--green)">Guardar OC</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Proveedor -->
+<div class="modal-overlay" id="modal-proveedor">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-prv-title">Nuevo Proveedor</span>
+      <div class="modal-close" onclick="closeModal('modal-proveedor')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Nombre / Razón social</label><input class="form-input" id="prv-nombre" placeholder="Nombre del proveedor…"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">RUC</label><input class="form-input" id="prv-ruc" placeholder="20XXXXXXXXX"></div>
+        <div class="form-group"><label class="form-label">País</label><input class="form-input" id="prv-pais" placeholder="Perú"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Contacto</label><input class="form-input" id="prv-contacto" placeholder="Nombre del contacto…"></div>
+        <div class="form-group"><label class="form-label">Teléfono</label><input class="form-input" id="prv-telefono" placeholder="9XX-XXX-XXX"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="prv-email" type="email" placeholder="contacto@proveedor.com"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Categoría</label><select class="form-select" id="prv-categoria"></select></div>
+        <div class="form-group"><label class="form-label">Condición de pago</label><select class="form-select" id="prv-condicion"></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="prv-estado"></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-proveedor')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="savePrv()" style="background:var(--green)">Guardar proveedor</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Recepción -->
+<div class="modal-overlay" id="modal-recepcion">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-rec-title">Nueva Recepción</span>
+      <div class="modal-close" onclick="closeModal('modal-recepcion')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Orden de Compra</label><select class="form-select" id="rec-oc"></select></div>
+        <div class="form-group"><label class="form-label">Proveedor</label><select class="form-select" id="rec-proveedor"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fecha de recepción</label><input class="form-input" id="rec-fecha" type="date"></div>
+        <div class="form-group"><label class="form-label">Cantidad de ítems</label><input class="form-input" id="rec-items" type="number" placeholder="1"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Conformidad</label><select class="form-select" id="rec-conforme"></select></div>
+        <div class="form-group"><label class="form-label">Receptor</label><select class="form-select" id="rec-receptor"></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Observaciones</label><textarea class="form-input" id="rec-obs" placeholder="Notas sobre la recepción…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-recepcion')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveRec()" style="background:var(--green)">Registrar recepción</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Solicitud -->
+<div class="modal-overlay" id="modal-solicitud">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-sol-title">Nueva Solicitud de Compra</span>
+      <div class="modal-close" onclick="closeModal('modal-solicitud')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Descripción del requerimiento</label><textarea class="form-input" id="sol-descripcion" placeholder="Qué se necesita comprar…"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Área</label><select class="form-select" id="sol-area"></select></div>
+        <div class="form-group"><label class="form-label">Solicitante</label><select class="form-select" id="sol-solicitante"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="sol-fecha" type="date"></div>
+        <div class="form-group"><label class="form-label">Prioridad</label><select class="form-select" id="sol-prioridad"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="sol-estado"></select></div>
+        <div class="form-group"><label class="form-label">OC vinculada (opcional)</label><input class="form-input" id="sol-oc" placeholder="OC-XXXX"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-solicitud')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveSol()" style="background:var(--green)">Guardar solicitud</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Pago -->
+<div class="modal-overlay" id="modal-pago">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-pago-title">Registrar Pago</span>
+      <div class="modal-close" onclick="closeModal('modal-pago')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Orden de Compra</label><select class="form-select" id="pago-oc"></select></div>
+        <div class="form-group"><label class="form-label">Proveedor</label><select class="form-select" id="pago-proveedor"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Monto (€)</label><input class="form-input" id="pago-monto" type="number" step="0.01" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Método de pago</label><select class="form-select" id="pago-metodo"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fecha de pago</label><input class="form-input" id="pago-fecha" type="date"></div>
+        <div class="form-group"><label class="form-label">Fecha de vencimiento</label><input class="form-input" id="pago-vencimiento" type="date"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="pago-estado"></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-pago')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="savePago()" style="background:var(--green)">Guardar pago</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Detalle OC -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal" style="width:560px">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-detail-title">Detalle OC</span>
+      <div class="modal-close" onclick="closeModal('modal-detail')">×</div>
+    </div>
+    <div class="modal-body" id="detail-content"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-detail')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Confirmar -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="width:380px">
+    <div class="modal-header">
+      <span class="modal-title">Confirmar acción</span>
+      <div class="modal-close" onclick="closeModal('modal-confirm')">×</div>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-msg" style="font-size:13px;color:var(--text2);line-height:1.6"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-confirm')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="confirm-ok-btn" style="background:var(--red)">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+
+<!-- ============================================================
+     SCRIPTS
+============================================================ -->
+<script src="js/data.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/modules/navigation.js"></script>
+<script src="js/modules/modals.js"></script>
+<script src="js/modules/crud.js"></script>
+<script src="js/render/pages.js"></script>
+<script src="js/app.js"></script>
+
+
+  <!-- GEA NAV: topbar unificada -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.GEA_NAV) GEA_NAV.init({ module: 'compras', label: 'Compras' });
+      if (window.GEA_AUTH) GEA_AUTH.updateUI();
+    });
+  </script>
+</body>
+</html>

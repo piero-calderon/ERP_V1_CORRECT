@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Almacén — Sistema de Gestión Empresarial</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    /* Estadísticas rápidas del almacén */
+    .alm-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .alm-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .alm-stat-icon {
+      width: 42px; height: 42px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .alm-stat-info strong { display: block; font-size: 22px; font-weight: 700; line-height: 1; }
+    .alm-stat-info span   { font-size: 12px; color: var(--text-muted); }
+
+    /* Tabla de almacén */
+    .product-code { font-family: 'Courier New', monospace; font-size: 12px; color: var(--text-muted); }
+    .category-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px; font-weight: 600;
+    }
+    .cat-materiales { background: #4361ee20; color: #7c9eff; }
+    .cat-herramientas { background: #ff9f1c20; color: var(--orange); }
+    .cat-equipos { background: #7b2d8b20; color: #c084fc; }
+    .cat-consumibles { background: #2ec4b620; color: var(--green); }
+    .cat-seguridad { background: #e6394620; color: var(--accent); }
+
+    /* Formulario modal del almacén */
+    .modal.wide { max-width: 540px; }
+    .modal h3 { margin-bottom: 18px; }
+
+    @media (max-width: 900px) {
+      .alm-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .alm-stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-page="almacen">
+
+<!-- ══════════════════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════════════ -->
+<header class="header">
+  <div class="header-logo-zone">
+    <div class="logo-icon">GEA</div>
+    <div class="logo-text">
+      <strong>GEA SERVICES</strong>
+      <span>SISTEMA DE GESTIÓN</span>
+    </div>
+  </div>
+  <div class="header-left">
+    <button class="sidebar-toggle icon-btn" id="sidebarToggle">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <span class="header-title">Módulo de Almacén</span>
+    <div class="search-bar">
+      <i class="fa-solid fa-magnifying-glass search-icon"></i>
+      <input type="text" id="tableSearch" placeholder="Buscar producto…" autocomplete="off" />
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="header-date" id="headerDate"></span>
+    <button class="icon-btn" id="notifBtn" title="Notificaciones">
+      <i class="fa-solid fa-bell"></i>
+      <span class="notif-badge"></span>
+    </button>
+    <button class="icon-btn" title="Configuración">
+      <i class="fa-solid fa-gear"></i>
+    </button>
+    <div class="user-chip" id="userChip">
+      <div class="user-avatar">DG</div>
+      <span class="user-name">Operador</span>
+      <i class="fa-solid fa-chevron-down chevron" style="font-size:11px"></i>
+      <div class="user-dropdown" id="userDropdown">
+        <a href="#"><i class="fa-solid fa-user" style="width:16px"></i> Mi perfil</a>
+        <a href="#"><i class="fa-solid fa-sliders" style="width:16px"></i> Configuración</a>
+        <hr />
+        <a href="index.html"><i class="fa-solid fa-table-columns" style="width:16px"></i> Ir al Dashboard</a>
+        <hr />
+        <a href="#" class="danger"><i class="fa-solid fa-right-from-bracket" style="width:16px"></i> Cerrar sesión</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <nav class="sidebar-nav">
+    <div class="nav-item" data-module="dashboard" data-href="index.html">
+      <span class="nav-icon"><i class="fa-solid fa-table-columns"></i></span>
+      <span class="nav-label">Dashboard</span>
+    </div>
+    <div class="nav-category">Área Administrativa</div>
+    <div class="nav-item" data-module="contabilidad"><span class="nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span><span class="nav-label">Contabilidad</span></div>
+    <div class="nav-item" data-module="documentos"><span class="nav-icon"><i class="fa-solid fa-folder-open"></i></span><span class="nav-label">Documentos</span></div>
+    <div class="nav-item" data-module="reportes"><span class="nav-icon"><i class="fa-solid fa-chart-bar"></i></span><span class="nav-label">Reportes</span></div>
+    <div class="nav-category">Área Comercial</div>
+    <div class="nav-item" data-module="crm"><span class="nav-icon"><i class="fa-solid fa-handshake"></i></span><span class="nav-label">CRM</span></div>
+    <div class="nav-item" data-module="ventas"><span class="nav-icon"><i class="fa-solid fa-bag-shopping"></i></span><span class="nav-label">Ventas</span></div>
+    <div class="nav-item" data-module="ecommerce"><span class="nav-icon"><i class="fa-solid fa-cart-shopping"></i></span><span class="nav-label">E-commerce</span></div>
+    <div class="nav-category">Área Operativa</div>
+    <div class="nav-item active" data-module="almacen" data-href="almacen.html">
+      <span class="nav-icon"><i class="fa-solid fa-warehouse"></i></span>
+      <span class="nav-label">Almacén</span>
+      <span class="nav-badge" style="background:#2ec4b620;color:var(--green)">Activo</span>
+    </div>
+    <div class="nav-item" data-module="produccion"><span class="nav-icon"><i class="fa-solid fa-industry"></i></span><span class="nav-label">Producción</span></div>
+    <div class="nav-item" data-module="compras"><span class="nav-icon"><i class="fa-solid fa-truck"></i></span><span class="nav-label">Compras</span></div>
+    <div class="nav-category">Gestión Empresarial</div>
+    <div class="nav-item" data-module="rrhh"><span class="nav-icon"><i class="fa-solid fa-users"></i></span><span class="nav-label">Recursos Humanos</span></div>
+    <div class="nav-item" data-module="proyectos"><span class="nav-icon"><i class="fa-solid fa-diagram-project"></i></span><span class="nav-label">Proyectos</span></div>
+    <div class="nav-category">Sistemas Digitales</div>
+    <div class="nav-item" data-module="comunicaciones"><span class="nav-icon"><i class="fa-solid fa-comments"></i></span><span class="nav-label">Comunicaciones</span></div>
+    <div class="nav-item" data-module="helpdesk"><span class="nav-icon"><i class="fa-solid fa-headset"></i></span><span class="nav-label">Helpdesk</span></div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="nav-item"><span class="nav-icon"><i class="fa-solid fa-sliders"></i></span><span class="nav-label sidebar-footer-label">Configuración</span></div>
+    <div class="nav-item" style="color:var(--accent)"><span class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span><span class="nav-label sidebar-footer-label">Salir</span></div>
+  </div>
+</aside>
+
+<!-- Panel notificaciones -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-header">
+    <h3><i class="fa-solid fa-bell" style="color:var(--accent);margin-right:8px"></i>Notificaciones</h3>
+    <button class="notif-close" id="notifClose"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="notif-list">
+    <div class="notif-item"><div class="notif-dot orange"></div><div class="notif-text"><strong>Stock bajo — Cemento Portland</strong>Quedan 12 unidades. Por debajo del mínimo.<div class="notif-time">Hace 5 min</div></div></div>
+    <div class="notif-item"><div class="notif-dot red"></div><div class="notif-text"><strong>Producto crítico — Casco Seguridad</strong>Stock en 3 unidades. Requiere reabastecimiento.<div class="notif-time">Hace 22 min</div></div></div>
+    <div class="notif-item"><div class="notif-dot green"></div><div class="notif-text"><strong>Ingreso registrado</strong>Se añadieron 200 unidades de Cable Eléctrico 2.5mm.<div class="notif-time">Hace 1 hora</div></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     CONTENIDO PRINCIPAL — ALMACÉN
+══════════════════════════════════════════════════════ -->
+<main class="main-content" id="mainContent">
+
+  <!-- Topbar del módulo -->
+  <div class="module-topbar fade-up">
+    <a href="index.html" class="back-btn">
+      <i class="fa-solid fa-arrow-left"></i>
+      <span>Volver al Dashboard</span>
+    </a>
+    <div class="module-title-zone">
+      <h2><i class="fa-solid fa-warehouse" style="color:var(--green);margin-right:10px"></i>Módulo de Almacén</h2>
+      <p>Gestión de inventario, stock y movimientos de productos</p>
+    </div>
+  </div>
+
+  <!-- Estadísticas rápidas -->
+  <div class="alm-stats fade-up">
+    <div class="alm-stat">
+      <div class="alm-stat-icon icon-blue"><i class="fa-solid fa-boxes-stacked" style="color:#fff"></i></div>
+      <div class="alm-stat-info">
+        <strong id="statTotal">0</strong>
+        <span>Total de productos</span>
+      </div>
+    </div>
+    <div class="alm-stat">
+      <div class="alm-stat-icon icon-green"><i class="fa-solid fa-circle-check" style="color:#fff"></i></div>
+      <div class="alm-stat-info">
+        <strong id="statOk">0</strong>
+        <span>Stock normal</span>
+      </div>
+    </div>
+    <div class="alm-stat">
+      <div class="alm-stat-icon icon-orange"><i class="fa-solid fa-triangle-exclamation" style="color:#fff"></i></div>
+      <div class="alm-stat-info">
+        <strong id="statLow">0</strong>
+        <span>Stock bajo</span>
+      </div>
+    </div>
+    <div class="alm-stat">
+      <div class="alm-stat-icon icon-red"><i class="fa-solid fa-circle-xmark" style="color:#fff"></i></div>
+      <div class="alm-stat-info">
+        <strong id="statCrit">0</strong>
+        <span>Stock crítico</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de herramientas -->
+  <div class="toolbar fade-up">
+    <div class="toolbar-left">
+      <select class="select-field" id="filterCategory">
+        <option value="">Todas las categorías</option>
+        <option value="Materiales">Materiales</option>
+        <option value="Herramientas">Herramientas</option>
+        <option value="Equipos">Equipos</option>
+        <option value="Consumibles">Consumibles</option>
+        <option value="Seguridad">Seguridad</option>
+      </select>
+      <select class="select-field" id="filterStock">
+        <option value="">Todos los estados</option>
+        <option value="ok">Stock normal</option>
+        <option value="low">Stock bajo</option>
+        <option value="critical">Stock crítico</option>
+      </select>
+    </div>
+    <div class="toolbar-right">
+      <button class="btn btn-primary" id="btnNuevo">
+        <i class="fa-solid fa-plus" style="margin-right:6px"></i>Nuevo Producto
+      </button>
+      <button class="btn btn-ghost" onclick="exportCSV()" title="Exportar a CSV">
+        <i class="fa-solid fa-file-csv" style="margin-right:6px"></i>Exportar
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabla de inventario -->
+  <div class="table-wrapper fade-up">
+    <table id="inventoryTable">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Producto</th>
+          <th>Categoría</th>
+          <th>Cantidad</th>
+          <th>Unidad</th>
+          <th>Stock mín.</th>
+          <th>Estado</th>
+          <th>Ubicación</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="inventoryBody">
+        <!-- Filas generadas por JS -->
+      </tbody>
+    </table>
+
+    <!-- Paginación -->
+    <div class="pagination">
+      <span id="paginationInfo">Mostrando 0–0 de 0 registros</span>
+      <div class="page-btns" id="pageButtons"></div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    © 2026 GEA SERVICES SRLS · Módulo de Almacén v2.0
+  </footer>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════
+     MODAL NUEVO / EDITAR PRODUCTO
+══════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal wide">
+    <h3 id="modalTitle"><i class="fa-solid fa-box" style="color:var(--green);margin-right:8px"></i>Nuevo Producto</h3>
+    <div class="form-grid">
+      <input type="hidden" id="editId" />
+      <div class="form-group">
+        <label class="form-label">Código</label>
+        <input type="text" class="form-input" id="fCodigo" placeholder="Ej. MAT-001" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Categoría</label>
+        <select class="form-input" id="fCategoria">
+          <option value="Materiales">Materiales</option>
+          <option value="Herramientas">Herramientas</option>
+          <option value="Equipos">Equipos</option>
+          <option value="Consumibles">Consumibles</option>
+          <option value="Seguridad">Seguridad</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Nombre del producto</label>
+        <input type="text" class="form-input" id="fNombre" placeholder="Nombre descriptivo del producto" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cantidad actual</label>
+        <input type="number" class="form-input" id="fCantidad" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Unidad de medida</label>
+        <select class="form-input" id="fUnidad">
+          <option value="und">Unidades (und)</option>
+          <option value="kg">Kilogramos (kg)</option>
+          <option value="m">Metros (m)</option>
+          <option value="m²">Metros cuadrados (m²)</option>
+          <option value="lt">Litros (lt)</option>
+          <option value="caja">Cajas</option>
+          <option value="paq">Paquetes</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Stock mínimo</label>
+        <input type="number" class="form-input" id="fMinimo" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ubicación</label>
+        <input type="text" class="form-input" id="fUbicacion" placeholder="Ej. A1-B2" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancelar</button>
+      <button class="btn btn-primary" id="modalSave">Guardar producto</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal confirmación eliminar -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <h3>🗑️ Eliminar producto</h3>
+    <p>¿Estás seguro de que deseas eliminar <strong id="deleteProductName"></strong>? Esta acción no se puede deshacer.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="deleteCancelBtn">Cancelar</button>
+      <button class="btn btn-primary" id="deleteConfirmBtn" style="background:var(--accent)">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal "en desarrollo" para módulos del sidebar -->
+<div class="modal-overlay" id="devModal">
+  <div class="modal">
+    <h3>🚧 Módulo en desarrollo</h3>
+    <p>El módulo <strong id="devModalName"></strong> estará disponible próximamente.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="devModalClose">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="script.js"></script>
+<script>
+/* ── DATOS INICIALES ── */
+const STORAGE_KEY = 'gea_almacen_v2';
+
+const defaultProducts = [
+  { id:1,  code:'MAT-001', name:'Cemento Portland 42.5',     cat:'Materiales',   qty:12,  unit:'bolsa', min:20, loc:'A1-01' },
+  { id:2,  code:'MAT-002', name:'Arena Fina Lavada',          cat:'Materiales',   qty:85,  unit:'m³',   min:10, loc:'A1-02' },
+  { id:3,  code:'MAT-003', name:'Varilla Corrugada 1/2"',     cat:'Materiales',   qty:200, unit:'und',  min:50, loc:'A2-01' },
+  { id:4,  code:'MAT-004', name:'Ladrillo King Kong',         cat:'Materiales',   qty:1500,unit:'und',  min:200,loc:'A2-02' },
+  { id:5,  code:'HER-001', name:'Martillo de Carpintero',     cat:'Herramientas', qty:8,   unit:'und',  min:5,  loc:'B1-01' },
+  { id:6,  code:'HER-002', name:'Taladro Percutor 850W',      cat:'Herramientas', qty:3,   unit:'und',  min:2,  loc:'B1-02' },
+  { id:7,  code:'HER-003', name:'Nivel de Burbuja 60cm',      cat:'Herramientas', qty:15,  unit:'und',  min:5,  loc:'B1-03' },
+  { id:8,  code:'HER-004', name:'Amoladora Angular 4.5"',     cat:'Herramientas', qty:4,   unit:'und',  min:3,  loc:'B2-01' },
+  { id:9,  code:'EQP-001', name:'Mezcladora de Concreto',     cat:'Equipos',      qty:2,   unit:'und',  min:1,  loc:'C1-01' },
+  { id:10, code:'EQP-002', name:'Generador Eléctrico 5KW',    cat:'Equipos',      qty:1,   unit:'und',  min:1,  loc:'C1-02' },
+  { id:11, code:'CON-001', name:'Cable Eléctrico 2.5mm',      cat:'Consumibles',  qty:450, unit:'m',    min:100,loc:'D1-01' },
+  { id:12, code:'CON-002', name:'Disco de Corte 4.5"',        cat:'Consumibles',  qty:60,  unit:'und',  min:20, loc:'D1-02' },
+  { id:13, code:'CON-003', name:'Tornillos Drywall 3/4"',     cat:'Consumibles',  qty:8,   unit:'caja', min:10, loc:'D1-03' },
+  { id:14, code:'SEG-001', name:'Casco de Seguridad Blanco',  cat:'Seguridad',    qty:3,   unit:'und',  min:10, loc:'E1-01' },
+  { id:15, code:'SEG-002', name:'Guantes de Cuero',           cat:'Seguridad',    qty:25,  unit:'par',  min:15, loc:'E1-02' },
+  { id:16, code:'SEG-003', name:'Lentes de Protección',       cat:'Seguridad',    qty:18,  unit:'und',  min:10, loc:'E1-03' },
+  { id:17, code:'SEG-004', name:'Chaleco Reflectante',        cat:'Seguridad',    qty:12,  unit:'und',  min:8,  loc:'E2-01' },
+  { id:18, code:'MAT-005', name:'Pintura Látex Blanca 4lt',   cat:'Materiales',   qty:22,  unit:'und',  min:10, loc:'A3-01' },
+];
+
+/* ── ESTADO ── */
+let products    = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultProducts;
+let nextId      = Math.max(...products.map(p => p.id), 0) + 1;
+let currentPage = 1;
+const PER_PAGE  = 8;
+let editingId   = null;
+let deleteId    = null;
+
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(products)); }
+
+/* ── STOCK STATUS ── */
+function stockStatus(p) {
+  if (p.qty === 0)       return 'critical';
+  if (p.qty < p.min)     return p.qty <= p.min * 0.3 ? 'critical' : 'low';
+  return 'ok';
+}
+function stockLabel(s) {
+  return { ok:'Normal', low:'Stock bajo', critical:'Crítico' }[s];
+}
+function catClass(c) {
+  return { Materiales:'cat-materiales', Herramientas:'cat-herramientas',
+           Equipos:'cat-equipos', Consumibles:'cat-consumibles',
+           Seguridad:'cat-seguridad' }[c] || '';
+}
+
+/* ── FILTRAR ── */
+function filtered() {
+  const q    = document.getElementById('tableSearch').value.toLowerCase().trim();
+  const cat  = document.getElementById('filterCategory').value;
+  const stt  = document.getElementById('filterStock').value;
+  return products.filter(p => {
+    const matchQ   = !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q);
+    const matchCat = !cat || p.cat === cat;
+    const matchStt = !stt || stockStatus(p) === stt;
+    return matchQ && matchCat && matchStt;
+  });
+}
+
+/* ── RENDERIZAR TABLA ── */
+function render() {
+  const data   = filtered();
+  const total  = data.length;
+  const pages  = Math.max(1, Math.ceil(total / PER_PAGE));
+  if (currentPage > pages) currentPage = pages;
+
+  const slice  = data.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+  const tbody  = document.getElementById('inventoryBody');
+
+  tbody.innerHTML = slice.map(p => {
+    const s = stockStatus(p);
+    return `<tr>
+      <td><span class="product-code">${p.code}</span></td>
+      <td>${p.name}</td>
+      <td><span class="category-tag ${catClass(p.cat)}">${p.cat}</span></td>
+      <td><strong>${p.qty.toLocaleString('es-ES')}</strong></td>
+      <td>${p.unit}</td>
+      <td>${p.min}</td>
+      <td><span class="stock-badge ${s}">${stockLabel(s)}</span></td>
+      <td>${p.loc}</td>
+      <td>
+        <div class="row-actions">
+          <button class="row-btn" title="Editar" onclick="openEdit(${p.id})"><i class="fa-solid fa-pen"></i></button>
+          <button class="row-btn" title="Incrementar stock" onclick="adjustStock(${p.id}, 1)"><i class="fa-solid fa-plus"></i></button>
+          <button class="row-btn" title="Decrementar stock" onclick="adjustStock(${p.id}, -1)"><i class="fa-solid fa-minus"></i></button>
+          <button class="row-btn del" title="Eliminar" onclick="openDelete(${p.id})"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Paginación
+  document.getElementById('paginationInfo').textContent =
+    total === 0 ? 'Sin resultados'
+    : `Mostrando ${(currentPage-1)*PER_PAGE+1}–${Math.min(currentPage*PER_PAGE, total)} de ${total} registros`;
+
+  const pbEl = document.getElementById('pageButtons');
+  pbEl.innerHTML = '';
+  for (let i = 1; i <= pages; i++) {
+    const b = document.createElement('button');
+    b.className = 'page-btn' + (i === currentPage ? ' active' : '');
+    b.textContent = i;
+    b.onclick = () => { currentPage = i; render(); };
+    pbEl.appendChild(b);
+  }
+
+  // Stats
+  document.getElementById('statTotal').textContent = products.length;
+  document.getElementById('statOk').textContent    = products.filter(p => stockStatus(p) === 'ok').length;
+  document.getElementById('statLow').textContent   = products.filter(p => stockStatus(p) === 'low').length;
+  document.getElementById('statCrit').textContent  = products.filter(p => stockStatus(p) === 'critical').length;
+}
+
+/* ── NUEVO PRODUCTO ── */
+function openNew() {
+  editingId = null;
+  document.getElementById('modalTitle').innerHTML =
+    '<i class="fa-solid fa-box" style="color:var(--green);margin-right:8px"></i>Nuevo Producto';
+  ['fCodigo','fNombre','fCantidad','fMinimo','fUbicacion'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('fCategoria').value = 'Materiales';
+  document.getElementById('fUnidad').value     = 'und';
+  document.getElementById('productModal').classList.add('open');
+}
+
+/* ── EDITAR PRODUCTO ── */
+function openEdit(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  editingId = id;
+  document.getElementById('modalTitle').innerHTML =
+    '<i class="fa-solid fa-pen" style="color:var(--blue);margin-right:8px"></i>Editar Producto';
+  document.getElementById('fCodigo').value    = p.code;
+  document.getElementById('fNombre').value    = p.name;
+  document.getElementById('fCategoria').value = p.cat;
+  document.getElementById('fCantidad').value  = p.qty;
+  document.getElementById('fUnidad').value    = p.unit;
+  document.getElementById('fMinimo').value    = p.min;
+  document.getElementById('fUbicacion').value = p.loc;
+  document.getElementById('productModal').classList.add('open');
+}
+
+/* ── GUARDAR ── */
+function saveProduct() {
+  const code = document.getElementById('fCodigo').value.trim();
+  const name = document.getElementById('fNombre').value.trim();
+  const cat  = document.getElementById('fCategoria').value;
+  const qty  = parseInt(document.getElementById('fCantidad').value) || 0;
+  const unit = document.getElementById('fUnidad').value;
+  const min  = parseInt(document.getElementById('fMinimo').value)  || 0;
+  const loc  = document.getElementById('fUbicacion').value.trim();
+
+  if (!name || !code) { showToast('Completa código y nombre del producto.', 'error'); return; }
+
+  if (editingId) {
+    const idx = products.findIndex(p => p.id === editingId);
+    products[idx] = { ...products[idx], code, name, cat, qty, unit, min, loc };
+    showToast('Producto actualizado correctamente.', 'success');
+  } else {
+    products.push({ id: nextId++, code, name, cat, qty, unit, min, loc });
+    showToast('Producto registrado correctamente.', 'success');
+  }
+
+  save(); render();
+  document.getElementById('productModal').classList.remove('open');
+}
+
+/* ── AJUSTAR STOCK ── */
+function adjustStock(id, delta) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  p.qty = Math.max(0, p.qty + delta);
+  save(); render();
+  showToast(`Stock actualizado: ${p.name} → ${p.qty} ${p.unit}`, 'info');
+}
+
+/* ── ELIMINAR ── */
+function openDelete(id) {
+  deleteId = id;
+  const p  = products.find(x => x.id === id);
+  document.getElementById('deleteProductName').textContent = p?.name || 'este producto';
+  document.getElementById('deleteModal').classList.add('open');
+}
+
+/* ── EXPORTAR CSV ── */
+function exportCSV() {
+  const rows = [['Código','Nombre','Categoría','Cantidad','Unidad','Stock mín.','Estado','Ubicación']];
+  products.forEach(p => rows.push([p.code, p.name, p.cat, p.qty, p.unit, p.min, stockLabel(stockStatus(p)), p.loc]));
+  const csv  = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a'); a.href = url;
+  a.download = 'inventario_almacen.csv'; a.click();
+  URL.revokeObjectURL(url);
+  showToast('Inventario exportado correctamente.', 'success');
+}
+
+/* ── EVENT LISTENERS ── */
+document.getElementById('btnNuevo').addEventListener('click', openNew);
+document.getElementById('modalSave').addEventListener('click', saveProduct);
+document.getElementById('modalCancel').addEventListener('click', () => {
+  document.getElementById('productModal').classList.remove('open');
+});
+document.getElementById('productModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('productModal'))
+    document.getElementById('productModal').classList.remove('open');
+});
+
+document.getElementById('deleteConfirmBtn').addEventListener('click', () => {
+  if (deleteId !== null) {
+    const name = products.find(p => p.id === deleteId)?.name;
+    products = products.filter(p => p.id !== deleteId);
+    deleteId = null;
+    save(); render();
+    showToast(`"${name}" eliminado del inventario.`, 'success');
+  }
+  document.getElementById('deleteModal').classList.remove('open');
+});
+document.getElementById('deleteCancelBtn').addEventListener('click', () => {
+  document.getElementById('deleteModal').classList.remove('open');
+});
+document.getElementById('deleteModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('deleteModal'))
+    document.getElementById('deleteModal').classList.remove('open');
+});
+
+// Búsqueda y filtros en tiempo real
+document.getElementById('tableSearch').addEventListener('input',    () => { currentPage=1; render(); });
+document.getElementById('filterCategory').addEventListener('change',() => { currentPage=1; render(); });
+document.getElementById('filterStock').addEventListener('change',   () => { currentPage=1; render(); });
+
+/* ── INIT ── */
+render();
+</script>
+</body>
+</html>

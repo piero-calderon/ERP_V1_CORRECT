@@ -1,0 +1,28 @@
+<!-- ======================================================
+     PAGE: E-COMMERCE (Tienda)
+====================================================== -->
+<div class="page" id="page-ecommerce">
+
+  <div class="table-wrap" style="padding: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+      <div>
+        <h2 style="margin: 0; font-size: 20px; font-weight: 500;">Catálogo de Productos</h2>
+        <p style="margin: 4px 0 0; color: var(--text3); font-size: 14px;">Agrega productos al carrito para solicitar un nuevo pedido.</p>
+      </div>
+      <button class="btn btn-primary" onclick="showPage('cart', document.querySelector('[onclick*=\'cart\']'))">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 2h3l2 8h6l2-6H5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="7" cy="13" r="1.5"/><circle cx="12" cy="13" r="1.5"/>
+        </svg>
+        Ver Carrito
+      </button>
+    </div>
+
+    <!-- Grid de productos renderizado dinámicamente -->
+    <div class="grid-4" id="ecommerce-products-grid" style="gap: 20px;">
+      <!-- Las tarjetas se inyectan aquí via renderEcommerce() -->
+    </div>
+  </div>
+
+</div>
+<!-- END PAGE: E-COMMERCE -->

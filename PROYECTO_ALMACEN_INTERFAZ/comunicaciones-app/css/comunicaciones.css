@@ -1,0 +1,213 @@
+/* ============================================================
+   comunicaciones.css — Inbox Unificado Empresarial
+   ============================================================ */
+
+:root {
+  --bg-inbox: #1a1c23;
+  --bg-chat: #0f1014;
+  --bg-panel: #14161a;
+  --bubble-me: #6366f1;
+  --bubble-them: #2d3748;
+  --text-msg: #e2e8f0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.comms-container {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: var(--bg-chat);
+  overflow: hidden;
+}
+
+/* Columna 1: Inbox */
+.inbox-sidebar {
+  width: 350px;
+  background: var(--bg-inbox);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.inbox-header {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.chat-item {
+  padding: 16px;
+  display: flex;
+  gap: 12px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: all 0.2s;
+  user-select: none;
+}
+.chat-item:hover { background: rgba(255,255,255,0.05); }
+.chat-item.active { background: rgba(99, 102, 241, 0.1); border-left: 3px solid var(--accent); }
+
+.chat-avatar {
+  width: 45px; height: 45px; border-radius: 12px;
+  background: var(--bg3); display: grid; place-items: center;
+  position: relative;
+}
+.channel-icon {
+  position: absolute; bottom: -2px; right: -2px;
+  width: 18px; height: 18px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 10px;
+  border: 2px solid var(--bg-inbox);
+}
+
+/* Columna 2: Chat Window */
+.chat-window {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-chat);
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.message {
+  max-width: 70%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  position: relative;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.message.me {
+  align-self: flex-end;
+  background: var(--bubble-me);
+  color: white;
+  border-bottom-right-radius: 2px;
+}
+.message.them {
+  align-self: flex-start;
+  background: var(--bubble-them);
+  color: var(--text-msg);
+  border-bottom-left-radius: 2px;
+}
+
+.chat-input-area {
+  padding: 20px;
+  background: var(--bg-inbox);
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.chat-input {
+  flex: 1;
+  background: var(--bg-chat);
+  border: 1px solid var(--border);
+  color: white;
+  padding: 12px 16px;
+  border-radius: 24px;
+  outline: none;
+}
+
+/* Columna 3: Customer Details */
+.customer-sidebar {
+  width: 320px;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.detail-section { margin-bottom: 24px; }
+.detail-label { font-size: 11px; color: var(--text3); text-transform: uppercase; margin-bottom: 8px; font-weight: 700; }
+
+/* Estilos refinados para filtros */
+.chat-filters-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+  cursor: grab;
+  user-select: none;
+}
+.chat-filters-row.active-drag {
+  cursor: grabbing;
+}
+.chat-filters-row::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/Webkit */
+}
+
+.filter-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text3);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.filter-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.filter-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+/* Emoji Picker */
+.emoji-picker {
+  position: absolute;
+  bottom: 80px;
+  left: 20px;
+  background: var(--bg-inbox);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  z-index: 100;
+  width: 220px;
+}
+.emoji-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.emoji-list span {
+  font-size: 20px;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  text-align: center;
+  transition: background 0.2s;
+}
+.emoji-list span:hover {
+  background: var(--bg3);
+}

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEA AI — Inteligencia de Negocio | GEA Services</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/ia.css">
+  <!-- ═══ GEA SHARED — NO EDITAR MANUALMENTE ═══
+       Tokens de diseño, auth y API client centralizados.
+       Para ajustes visuales: editar shared/tokens.css
+       Para cambiar auth: editar shared/auth.js
+       Para conectar backend: editar shared/api-client.js
+  ═══════════════════════════════════════════════════ -->
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <script src="../shared/auth.js"></script>
+  <script>
+    // Guard síncrono: redirige antes de que el DOM se pinte
+    (function() { GEA_AUTH.guard(); })();
+  </script>
+  <script src="../shared/api-client.js" defer></script>
+  <script src="../shared/nav.js" defer></script>
+</head>
+<body>
+
+<div class="ia-layout">
+  
+  <!-- Sidebar: Historial -->
+  <aside class="ia-sidebar">
+    <div style="margin-bottom: 32px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="width:30px; height:30px; background:var(--ia-accent); border-radius:8px; display:grid; place-items:center;">
+          <i class="fa-solid fa-brain" style="color:white; font-size:16px;"></i>
+        </div>
+        <span style="font-weight:800; font-size:18px;">GEA <span style="color:var(--ia-accent)">AI</span></span>
+      </div>
+    </div>
+
+    <button class="ia-btn-new" onclick="clearChat()">
+      <i class="fa-solid fa-plus"></i> Nuevo Análisis
+    </button>
+
+    <div style="margin-top:32px;">
+      <h3 style="font-size:11px; color:#444; text-transform:uppercase; letter-spacing:1px; margin-bottom:16px;">Recientes</h3>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div style="font-size:13px; color:var(--text-muted); cursor:pointer;"><i class="fa-regular fa-message" style="margin-right:8px;"></i> Análisis de Ventas Mayo</div>
+        <div style="font-size:13px; color:var(--text-muted); cursor:pointer;"><i class="fa-regular fa-message" style="margin-right:8px;"></i> Optimización Inventario</div>
+      </div>
+    </div>
+
+    <div style="position:absolute; bottom:24px; left:24px;">
+      <button onclick="location.href='../index.html'" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer; font-size:13px;">
+        <i class="fa-solid fa-arrow-left"></i> Volver al Portal
+      </button>
+    </div>
+  </aside>
+
+  <!-- Chat Principal -->
+  <main class="ia-chat-container">
+    <div class="ia-messages" id="ia-chat-box">
+      <!-- Mensaje Inicial -->
+      <div class="ia-msg ia-msg-bot">
+        <div class="ia-msg-icon"><i class="fa-solid fa-robot" style="color:white;"></i></div>
+        <div class="ia-msg-content">
+          <h2 style="margin:0 0 8px; color:white;">Hola, soy GEA AI</h2>
+          <p style="margin:0;">Analizo tu negocio en tiempo real. ¿En qué puedo ayudarte hoy?</p>
+          <div style="display:flex; gap:10px; margin-top:20px;">
+            <button class="ia-btn-new" style="font-size:11px; width:auto;" onclick="quickAsk('¿Cuáles son los productos más vendidos?')">Más vendidos</button>
+            <button class="ia-btn-new" style="font-size:11px; width:auto;" onclick="quickAsk('¿Qué clientes debo contactar hoy?')">Clientes inactivos</button>
+            <button class="ia-btn-new" style="font-size:11px; width:auto;" onclick="quickAsk('Predice mis ventas del próximo mes')">Predicción Ventas</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ia-input-zone">
+      <div class="ia-input-wrapper">
+        <i class="fa-solid fa-sparkles" style="color:var(--ia-accent);"></i>
+        <input type="text" id="ia-input" class="ia-input" placeholder="Pregunta algo sobre tu negocio..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <i class="fa-solid fa-arrow-up" style="background:var(--ia-accent); padding:8px; border-radius:8px; font-size:12px; cursor:pointer;" onclick="sendMessage()"></i>
+      </div>
+      <p style="text-align:center; font-size:10px; color:#444; margin-top:12px;">GEA AI utiliza datos reales de Ventas, CRM y Almacén para sus respuestas.</p>
+    </div>
+  </main>
+
+  <!-- Insights Laterales -->
+  <aside class="ia-insights">
+    <h3 style="font-size:12px; text-transform:uppercase; letter-spacing:1px; color:#444; margin-bottom:24px;">Sugerencias de la IA</h3>
+    <div id="ia-recommendations-list">
+      <!-- Render dinámico -->
+    </div>
+
+    <div class="ia-card" style="background:linear-gradient(135deg, #1e1b4b, #0d0d0d); border-color:rgba(139, 92, 246, 0.2);">
+      <span class="ia-card-tag" style="color:#fff;">Predicción IA</span>
+      <div class="ia-card-title">Crecimiento Estimado</div>
+      <div style="font-size:24px; font-weight:800; margin:10px 0; color:var(--ia-accent);">+18.4%</div>
+      <div class="ia-card-desc">Basado en la tendencia de ventas de los últimos 3 meses.</div>
+    </div>
+  </aside>
+
+</div>
+
+<script src="js/data.js"></script>
+<script type="module" src="js/render/iaView.js"></script>
+
+  <!-- GEA NAV: topbar unificada -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.GEA_NAV) GEA_NAV.init({ module: 'ia', label: 'Inteligencia Artificial' });
+      if (window.GEA_AUTH) GEA_AUTH.updateUI();
+    });
+  </script>
+</body>
+</html>

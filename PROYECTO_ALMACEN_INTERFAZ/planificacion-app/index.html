@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>GEA Services — Planificación</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .badge.b-purple{background:var(--purplebg);color:var(--purple);border-color:var(--purple)}
+    .badge.b-teal{background:var(--tealg);color:var(--teal);border-color:var(--teal)}
+  </style>
+  <script>const s=sessionStorage.getItem('SESSION_USER')||localStorage.getItem('SESSION_USER');if(!s)window.location.replace('../login.html');</script>
+  <!-- ═══ GEA SHARED — NO EDITAR MANUALMENTE ═══
+       Tokens de diseño, auth y API client centralizados.
+       Para ajustes visuales: editar shared/tokens.css
+       Para cambiar auth: editar shared/auth.js
+       Para conectar backend: editar shared/api-client.js
+  ═══════════════════════════════════════════════════ -->
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <script src="../shared/auth.js"></script>
+  <script>
+    // Guard síncrono: redirige antes de que el DOM se pinte
+    (function() { GEA_AUTH.guard(); })();
+  </script>
+  <script src="../shared/api-client.js" defer></script>
+  <script src="../shared/nav.js" defer></script>
+</head>
+<body>
+<div id="app-wrapper" style="display:flex">
+
+<nav class="sidebar">
+  <div class="logo"><div class="logo-badge">
+    <div class="logo-icon" style="background:var(--green)">GEA</div>
+    <div><div class="logo-text">GEA Services</div><div class="logo-sub">SRLS · Planificación</div></div>
+  </div></div>
+  <div class="nav">
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" data-page="inicio" onclick="showPage('inicio',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1L1 7h2v7h4v-4h2v4h4V7h2L8 1z"/></svg>Inicio</div>
+      <div class="nav-item" data-page="dashboard" onclick="showPage('dashboard',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>Dashboard</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Estrategia</div>
+      <div class="nav-item" data-page="planes" onclick="showPage('planes',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h8M2 12h5"/></svg>Planes Estratégicos</div>
+      <div class="nav-item" data-page="objetivos" onclick="showPage('objetivos',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r="1" fill="currentColor"/></svg>Objetivos y KPIs</div>
+      <div class="nav-item" data-page="kpis" onclick="showPage('kpis',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12l3-4 3 2 3-5 3 3"/></svg>KPIs Globales</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Operativo</div>
+      <div class="nav-item" data-page="presupuestos" onclick="showPage('presupuestos',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v2l1 1"/><path d="M6 11h4"/></svg>Presupuestos</div>
+      <div class="nav-item" data-page="calendario" onclick="showPage('calendario',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="11" rx="1.5"/><path d="M1 7h14M5 1v4M11 1v4"/></svg>Calendario</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Sistema</div>
+      <div class="nav-item" data-page="config" onclick="showPage('config',this)"><svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg>Configuración</div>
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-pill"><div class="user-avatar" id="user-avatar-initials">AG</div><div class="user-info"><div class="user-name" id="session-user-name">Planificador</div><div class="user-role" id="session-user-role">Planificación</div></div></div>
+    <div class="logout-btn" onclick="logoutUser()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 14H3C1.895 14 1 13.105 1 12V4C1 2.895 1.895 2 3 2H6M10 11L14 8M14 8L10 5M14 8H4"/></svg></div>
+  </div>
+</nav>
+
+<div class="main">
+  <header class="topbar">
+    <div><span class="page-title" id="page-title">Inicio</span><span class="page-sub" id="page-sub">— Panel de acceso rápido</span></div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v9M4 7l4 4 4-4"/><path d="M2 13h12"/></svg>Exportar CSV</button>
+      <button class="btn btn-ghost btn-sm" onclick="downloadBackup()" style="border-color:var(--green);color:var(--green)"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2"/><path d="M8 1v8M5 6l3 3 3-3"/></svg>Backup JSON</button>
+      <div class="notif-btn" onclick="toggleNotifPanel()"><div class="notif-dot" id="notif-dot"></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1a5 5 0 015 5v3l1.5 2H1.5L3 9V6a5 5 0 015-5z"/><path d="M6 13a2 2 0 004 0"/></svg></div>
+      <button class="btn btn-primary btn-sm" onclick="openNewModal()" style="background:var(--green);color:#000"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>Nuevo registro</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- INICIO -->
+    <div class="page active" id="page-inicio">
+      <!-- Banner de bienvenida -->
+      <div class="welcome-banner">
+        <div>
+          <div class="welcome-label">BIENVENIDO DE VUELTA</div>
+          <div class="welcome-name">Hola, <span id="inicio-user-name">Usuario</span> 👋</div>
+          <div class="welcome-date" id="inicio-date"></div>
+        </div>
+        <div class="welcome-status">
+          <span class="status-dot"></span> Sistema activo
+        </div>
+      </div>
+      <div class="home-section-label">Resumen estratégico</div>
+      <div class="home-admin-grid" style="margin-bottom:28px">
+        <div class="home-admin-card" style="border-top-color:var(--green)"><div class="home-admin-title">Planes en ejecución</div><div class="home-admin-value" id="inicio-stat-planes">—</div><div class="home-admin-sub">activos actualmente</div></div>
+        <div class="home-admin-card" style="border-top-color:var(--blue)"><div class="home-admin-title">Inversión planificada</div><div class="home-admin-value" style="font-size:18px" id="inicio-stat-pres">—</div><div class="home-admin-sub">todos los planes</div></div>
+        <div class="home-admin-card" style="border-top-color:var(--amber)"><div class="home-admin-title">Objetivos logrados</div><div class="home-admin-value" id="inicio-stat-obj">—</div><div class="home-admin-sub">del total planificado</div></div>
+        <div class="home-admin-card" style="border-top-color:var(--teal)"><div class="home-admin-title">Eventos próximos</div><div class="home-admin-value" id="inicio-stat-eventos">—</div><div class="home-admin-sub">en el calendario</div></div>
+      </div>
+      <div class="home-section-label">Acceso rápido</div>
+      <div class="home-modules-grid">
+        <div class="home-module-card" onclick="showPage('planes',document.querySelector('[data-page=planes]'))"><div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#2ecc8a22"/><path d="M10 12h16M10 17h10M10 22h6" stroke="#2ecc8a" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="home-module-title">Planes Estratégicos</div><div class="home-module-desc">Iniciativas de largo plazo con presupuesto en €</div></div>
+        <div class="home-module-card" onclick="showPage('presupuestos',document.querySelector('[data-page=presupuestos]'))"><div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#4a9eff22"/><circle cx="18" cy="18" r="8" stroke="#4a9eff" stroke-width="1.5" fill="none"/><path d="M15 18h6M18 15v6" stroke="#4a9eff" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="home-module-title">Presupuestos</div><div class="home-module-desc">Asignación y ejecución presupuestal por área</div></div>
+        <div class="home-module-card" onclick="showPage('objetivos',document.querySelector('[data-page=objetivos]'))"><div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#f5a62322"/><circle cx="18" cy="18" r="8" stroke="#f5a623" stroke-width="1.5" fill="none"/><circle cx="18" cy="18" r="3" stroke="#f5a623" stroke-width="1.5" fill="none"/><circle cx="18" cy="18" r="1" fill="#f5a623"/></svg></div><div class="home-module-title">Objetivos y KPIs</div><div class="home-module-desc">Metas, indicadores y seguimiento de avance</div></div>
+        <div class="home-module-card" onclick="showPage('calendario',document.querySelector('[data-page=calendario]'))"><div class="home-module-icon"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#22d3c822"/><rect x="9" y="10" width="18" height="16" rx="2" stroke="#22d3c8" stroke-width="1.5" fill="none"/><path d="M9 15h18M14 8v4M22 8v4" stroke="#22d3c8" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="home-module-title">Calendario</div><div class="home-module-desc">Eventos, auditorías, formaciones y proyectos</div></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="page" id="page-dashboard">
+      <div class="grid-4" id="kpi-grid"></div>
+      <div class="grid-2" style="margin-bottom:24px">
+        <div class="card">
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--green)"></div>Planes estratégicos</div><button class="btn btn-ghost btn-sm" onclick="showPage('planes',document.querySelector('[data-page=planes]'))">Ver todos</button></div>
+          <div id="dash-planes"></div>
+        </div>
+        <div class="card">
+          <div class="section-header"><div class="section-title"><div class="section-dot" style="background:var(--blue)"></div>KPIs del almacén</div></div>
+          <div id="dash-kpis"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLANES -->
+    <div class="page" id="page-planes">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="ple-stat-total">0</div><div class="stat-lbl">Total planes</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)" id="ple-stat-ejec">0</div><div class="stat-lbl">En ejecución</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="ple-stat-comp">0</div><div class="stat-lbl">Completados</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green);font-size:14px" id="ple-stat-pres">—</div><div class="stat-lbl">Inversión total</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar plan…" oninput="filterTable('tbody-planes',this.value)"></div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-planes',this.value,7)"><option value="">Estado: todos</option><option>Pendiente</option><option>En ejecución</option><option>Completado</option><option>Cancelado</option></select>
+          <select class="select-filter" onchange="filterTableSelect('tbody-planes',this.value,2)"><option value="">Área: todas</option><option>Operaciones</option><option>Logística</option><option>RRHH</option><option>Administración</option><option>Mantenimiento</option><option>Seguridad</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewPlan()" style="margin-left:auto;background:var(--green);color:#000"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nuevo plan</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Nombre</th><th>Área</th><th>Responsable</th><th>Período</th><th>Presupuesto</th><th>Progreso</th><th>Estado</th><th>Prioridad</th><th>Acciones</th></tr></thead><tbody id="tbody-planes"></tbody></table>
+      </div>
+    </div>
+
+    <!-- PRESUPUESTOS -->
+    <div class="page" id="page-presupuestos">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green);font-size:14px" id="pre-stat-total">—</div><div class="stat-lbl">Total asignado</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber);font-size:14px" id="pre-stat-ejec">—</div><div class="stat-lbl">Ejecutado</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue);font-size:14px" id="pre-stat-rest">—</div><div class="stat-lbl">Restante</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--teal)" id="pre-stat-pct">—</div><div class="stat-lbl">% Ejecución</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar área / período…" oninput="filterTable('tbody-pre',this.value)"></div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-pre',this.value,1)"><option value="">Área: todas</option><option>Operaciones</option><option>Logística</option><option>RRHH</option><option>Administración</option><option>Mantenimiento</option><option>Seguridad</option></select>
+          <select class="select-filter" onchange="filterTableSelect('tbody-pre',this.value,7)"><option value="">Estado: todos</option><option>En curso</option><option>Cerrado</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewPre()" style="margin-left:auto;background:var(--green);color:#000"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nuevo presupuesto</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Área</th><th>Período</th><th>Asignado (€)</th><th>Ejecutado (€)</th><th>Restante (€)</th><th>Ejecución</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbody-pre"></tbody></table>
+      </div>
+    </div>
+
+    <!-- OBJETIVOS -->
+    <div class="page" id="page-objetivos">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="obj-stat-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)" id="obj-stat-prog">0</div><div class="stat-lbl">En progreso</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--amber)" id="obj-stat-riesgo">0</div><div class="stat-lbl">En riesgo</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="obj-stat-comp">0</div><div class="stat-lbl">Completados</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar objetivo…" oninput="filterTable('tbody-obj',this.value)"></div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-obj',this.value,9)"><option value="">Estado: todos</option><option>En progreso</option><option>En riesgo</option><option>Completado</option><option>Cancelado</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewObj()" style="margin-left:auto;background:var(--green);color:#000"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nuevo objetivo</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Objetivo</th><th>Área</th><th>Responsable</th><th>KPI</th><th>Meta</th><th>Actual</th><th>Plazo</th><th>Progreso</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbody-obj"></tbody></table>
+      </div>
+    </div>
+
+    <!-- CALENDARIO -->
+    <div class="page" id="page-calendario">
+      <div class="stat-row" style="margin-bottom:20px">
+        <div class="stat-mini"><div class="stat-num" id="cal-stat-total">0</div><div class="stat-lbl">Total eventos</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--blue)" id="cal-stat-prog">0</div><div class="stat-lbl">Programados</div></div>
+        <div class="stat-mini"><div class="stat-num" style="color:var(--green)" id="cal-stat-comp">0</div><div class="stat-lbl">Completados</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap"><svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input class="search-input" type="text" placeholder="Buscar evento…" oninput="filterTable('tbody-cal',this.value)"></div>
+          <select class="select-filter" onchange="filterTableSelect('tbody-cal',this.value,2)"><option value="">Tipo: todos</option><option>Reunión</option><option>Auditoría</option><option>Formación</option><option>Proyecto</option><option>Mantenimiento</option><option>RRHH</option><option>Tecnología</option></select>
+          <select class="select-filter" onchange="filterTableSelect('tbody-cal',this.value,6)"><option value="">Estado: todos</option><option>Programado</option><option>Completado</option><option>Cancelado</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewCal()" style="margin-left:auto;background:var(--green);color:#000"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>+ Nuevo evento</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Título</th><th>Tipo</th><th>Fecha</th><th>Área</th><th>Responsable</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbody-cal"></tbody></table>
+      </div>
+    </div>
+
+    <!-- KPIs GLOBALES -->
+    <div class="page" id="page-kpis">
+      <div style="margin-bottom:20px"><div style="font-size:13px;color:var(--text2)">Indicadores clave del almacén de limpieza industrial — actualizados en tiempo real</div></div>
+      <div class="grid-4" id="kpis-grid"></div>
+    </div>
+
+    <!-- CONFIG -->
+    <div class="page" id="page-config">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:16px"><div class="section-dot" style="background:var(--green)"></div>Períodos de planificación (<span id="cfg-periodos-count">0</span>)</div>
+          <div id="cfg-periodos-list"></div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <input class="form-input" id="cfg-new-periodo" placeholder="Ej: T3 2026…" style="flex:1;padding:7px 10px;font-size:12px">
+            <button class="btn btn-primary btn-sm" onclick="addPeriodo()" style="background:var(--green);color:#000">Agregar</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:16px"><div class="section-dot" style="background:var(--blue)"></div>Información del módulo</div>
+          <div class="detail-row"><span class="detail-key">Módulo</span><span class="detail-val">Planificación Estratégica</span></div>
+          <div class="detail-row"><span class="detail-key">Sector</span><span class="detail-val">Almacén de Limpieza Industrial</span></div>
+          <div class="detail-row"><span class="detail-key">Moneda</span><span class="detail-val">Euros (€)</span></div>
+          <div class="detail-row"><span class="detail-key">Versión</span><span class="detail-val code">1.0.0</span></div>
+          <div class="detail-row"><span class="detail-key">Empresa</span><span class="detail-val">GEA Services SRLS</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- MODAL: Plan Estratégico -->
+<div class="modal-overlay" id="modal-plan"><div class="modal" style="width:560px">
+  <div class="modal-header"><span class="modal-title" id="modal-plan-title">Nuevo Plan Estratégico</span><div class="modal-close" onclick="closeModal('modal-plan')">×</div></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Nombre del plan</label><input class="form-input" id="plan-nombre" placeholder="Plan estratégico…"></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Área</label><select class="form-select" id="plan-area"></select></div><div class="form-group"><label class="form-label">Responsable</label><select class="form-select" id="plan-responsable"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Período</label><select class="form-select" id="plan-periodo"></select></div><div class="form-group"><label class="form-label">Prioridad</label><select class="form-select" id="plan-prioridad"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Presupuesto (€)</label><input class="form-input" id="plan-presupuesto" type="number" step="0.01" placeholder="0.00"></div><div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="plan-estado"></select></div></div>
+    <div class="form-group"><label class="form-label">Progreso (%)</label><input class="form-input" id="plan-progreso" type="number" min="0" max="100" value="0"></div>
+    <div class="form-group"><label class="form-label">Descripción</label><textarea class="form-input" id="plan-descripcion" placeholder="Descripción detallada del plan estratégico…" style="min-height:80px"></textarea></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-plan')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="savePlan()" style="background:var(--green);color:#000">Guardar plan</button></div>
+</div></div>
+
+<!-- MODAL: Presupuesto -->
+<div class="modal-overlay" id="modal-pre"><div class="modal" style="width:420px">
+  <div class="modal-header"><span class="modal-title" id="modal-pre-title">Nuevo Presupuesto</span><div class="modal-close" onclick="closeModal('modal-pre')">×</div></div>
+  <div class="modal-body">
+    <div class="form-row"><div class="form-group"><label class="form-label">Área</label><select class="form-select" id="pre-area"></select></div><div class="form-group"><label class="form-label">Período</label><select class="form-select" id="pre-periodo"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Monto asignado (€)</label><input class="form-input" id="pre-asignado" type="number" step="0.01" placeholder="0.00"></div><div class="form-group"><label class="form-label">Ejecutado (€)</label><input class="form-input" id="pre-ejecutado" type="number" step="0.01" value="0"></div></div>
+    <div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="pre-estado"></select></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-pre')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="savePre()" style="background:var(--green);color:#000">Guardar presupuesto</button></div>
+</div></div>
+
+<!-- MODAL: Objetivo -->
+<div class="modal-overlay" id="modal-obj"><div class="modal">
+  <div class="modal-header"><span class="modal-title" id="modal-obj-title">Nuevo Objetivo</span><div class="modal-close" onclick="closeModal('modal-obj')">×</div></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Nombre del objetivo</label><input class="form-input" id="obj-nombre" placeholder="Describe el objetivo…"></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Área</label><select class="form-select" id="obj-area"></select></div><div class="form-group"><label class="form-label">Responsable</label><select class="form-select" id="obj-responsable"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">KPI de medición</label><input class="form-input" id="obj-kpi" placeholder="Ej: Tiempo medio picking"></div><div class="form-group"><label class="form-label">Plazo</label><input class="form-input" id="obj-plazo" type="date"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Meta</label><input class="form-input" id="obj-meta" placeholder="Ej: < 8 min"></div><div class="form-group"><label class="form-label">Valor actual</label><input class="form-input" id="obj-actual" placeholder="Ej: 10 min"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Progreso (%)</label><input class="form-input" id="obj-progreso" type="number" min="0" max="100" value="0"></div><div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="obj-estado"></select></div></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-obj')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="saveObj()" style="background:var(--green);color:#000">Guardar objetivo</button></div>
+</div></div>
+
+<!-- MODAL: Evento -->
+<div class="modal-overlay" id="modal-cal"><div class="modal" style="width:460px">
+  <div class="modal-header"><span class="modal-title" id="modal-cal-title">Nuevo Evento</span><div class="modal-close" onclick="closeModal('modal-cal')">×</div></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Título del evento</label><input class="form-input" id="cal-titulo" placeholder="Nombre del evento…"></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="cal-tipo"></select></div><div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="cal-fecha" type="date"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Área</label><select class="form-select" id="cal-area"></select></div><div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="cal-estado"></select></div></div>
+    <div class="form-group"><label class="form-label">Responsable</label><input class="form-input" id="cal-responsable" placeholder="Nombre del responsable…"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-cal')">Cancelar</button><button class="btn btn-primary btn-sm" onclick="saveCal()" style="background:var(--green);color:#000">Guardar evento</button></div>
+</div></div>
+
+<!-- MODAL: Confirmar -->
+<div class="modal-overlay" id="modal-confirm"><div class="modal" style="width:380px">
+  <div class="modal-header"><span class="modal-title">Confirmar acción</span><div class="modal-close" onclick="closeModal('modal-confirm')">×</div></div>
+  <div class="modal-body"><p id="confirm-msg" style="font-size:13px;color:var(--text2);line-height:1.6"></p></div>
+  <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeModal('modal-confirm')">Cancelar</button><button class="btn btn-primary btn-sm" id="confirm-ok-btn" style="background:var(--red)">Confirmar</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+
+  <!-- GEA NAV: topbar unificada -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.GEA_NAV) GEA_NAV.init({ module: 'planificacion', label: 'Planificación' });
+      if (window.GEA_AUTH) GEA_AUTH.updateUI();
+    });
+  </script>
+</body></html>
